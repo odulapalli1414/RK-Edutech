@@ -11,6 +11,13 @@ npm run dev      # local preview at http://localhost:4321
 npm run build    # production files in dist/
 ```
 
+## Deployment
+
+The site is hosted on **GitHub Pages** and deploys automatically.
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to
+**https://rkedutech.co.in** (the domain is set in `public/CNAME` and in the repo's Settings → Pages).
+Watch progress in the repository's **Actions** tab; a deploy takes about a minute.
+
 ## Everyday changes
 
 | I want to… | Do this |
