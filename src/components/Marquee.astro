@@ -1,0 +1,16 @@
+---
+const items = ["Abacus", "Vedic Maths", "Spoken English", "Calligraphy", "Handwriting", "Olympiads", "Teacher training"];
+const row = [...items, ...items];
+---
+
+<div class="overflow-hidden border-y-2 border-ink bg-navy py-4 text-white" aria-hidden="true">
+  <div class="marquee flex w-max gap-8 font-display text-2xl font-medium whitespace-nowrap">
+    {
+      [...row, ...row].map((t) => (
+        <span class="flex items-center gap-8">
+          {t} <span class="text-sun">✦</span>
+        </span>
+      ))
+    }
+  </div>
+</div>

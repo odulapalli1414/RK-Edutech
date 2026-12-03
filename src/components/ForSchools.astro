@@ -1,0 +1,37 @@
+---
+import { forSchools } from "../data/site";
+const panels = [
+  { title: "What you receive", icon: "📦", items: forSchools.receive, bg: "bg-white" },
+  { title: "How we support you", icon: "🤝", items: forSchools.support, bg: "bg-mint-soft" },
+];
+---
+
+<section class="py-24">
+  <div class="container-x">
+    <div class="text-center" data-reveal>
+      <span class="eyebrow">For schools</span>
+      <h2 class="section-title">Everything your school needs</h2>
+      <p class="lead mx-auto">For the Abacus and Vedic Maths programmes, we bring the materials and stay with you all year.</p>
+    </div>
+
+    <div class="mt-14 grid gap-6 lg:grid-cols-2">
+      {
+        panels.map((p, i) => (
+          <div class={`sticker p-8 ${p.bg}`} data-reveal style={`--d:${i * 120}ms`}>
+            <h3 class="flex items-center gap-3 text-2xl font-semibold">
+              <span class="text-3xl">{p.icon}</span> {p.title}
+            </h3>
+            <ul class="mt-5 divide-y-2 divide-dashed divide-line">
+              {p.items.map((item) => (
+                <li class="flex items-start gap-3 py-3 font-semibold">
+                  <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint text-xs font-black text-white">✓</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

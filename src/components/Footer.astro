@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.jpg";
+import { nav, site, tel } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t-2 border-ink bg-ink text-white/80">
+  <div class="container-x py-16 text-center">
+    <p class="mx-auto max-w-3xl font-display text-3xl font-medium text-sun sm:text-4xl">“{site.quote}”</p>
+  </div>
+  <div class="container-x grid gap-10 border-t border-white/10 py-12 sm:grid-cols-3">
+    <div class="flex items-center gap-3">
+      <span class="rounded-2xl bg-white p-1.5"><Image src={logo} alt="" width={80} height={80} class="size-12" /></span>
+      <span>
+        <span class="block font-display text-lg text-white">{site.fullName}</span>
+        <span class="text-sm">{site.regions.join(" · ")}</span>
+      </span>
+    </div>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 sm:justify-center">
+      {nav.map((n) => <li><a href={n.href} class="font-bold hover:text-sun">{n.label}</a></li>)}
+      <li><a href="/#contact" class="font-bold hover:text-sun">Contact</a></li>
+    </ul>
+    <div class="sm:text-right">
+      <a href={tel(site.mainPhone)} class="block font-bold hover:text-sun">{site.mainPhone}</a>
+      <a href={`mailto:${site.email}`} class="block font-bold break-all hover:text-sun">{site.email}</a>
+    </div>
+  </div>
+  <p class="pb-8 text-center text-sm text-white/50">© {year} {site.fullName}. All rights reserved.</p>
+</footer>

@@ -1,0 +1,82 @@
+---
+import { site } from "../data/site";
+const field =
+  "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink outline-none transition focus:border-ink focus:bg-white";
+---
+
+<!-- Side tab, like the old site's "QUICK ENQUIRY" -->
+<button
+  id="qe-open"
+  type="button"
+  class="fixed top-1/2 right-0 z-40 rounded-t-2xl border-2 border-b-0 border-ink bg-mint px-5 py-2.5 text-sm font-black tracking-widest text-white uppercase shadow-[0_-3px_0_var(--color-ink)_inset] hover:bg-[#28a06c]"
+  style="transform: translateY(-50%) rotate(-90deg); transform-origin: bottom right;"
+>
+  Quick enquiry
+</button>
+
+<dialog id="qe" class="m-auto w-[min(92vw,30rem)] rounded-3xl border-2 border-ink bg-white p-0 shadow-[8px_8px_0_var(--color-ink)] backdrop:bg-ink/60">
+  <form id="qe-form" class="grid gap-4 p-7" novalidate data-endpoint={site.formEndpoint} data-email={site.email}>
+    <div class="flex items-start justify-between">
+      <div>
+        <h2 class="text-3xl font-semibold">Quick enquiry</h2>
+        <p class="text-muted">We’ll get back to you soon.</p>
+      </div>
+      <button type="button" data-qe-close class="grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink text-xl font-bold" aria-label="Close">×</button>
+    </div>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Your name<input name="name" required autocomplete="name" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Email<input name="email" type="email" autocomplete="email" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Contact number<input name="phone" type="tel" inputmode="tel" required autocomplete="tel" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Message<textarea name="message" rows="3" class={field}></textarea></label>
+    <input type="hidden" name="page" />
+    <button class="btn btn-primary" type="submit">Submit »</button>
+    <p data-qe-msg class="font-bold" role="status"></p>
+  </form>
+</dialog>
+
+<script>
+  const dlg = document.getElementById("qe") as HTMLDialogElement;
+  const form = document.getElementById("qe-form") as HTMLFormElement;
+  const msg = form.querySelector<HTMLElement>("[data-qe-msg]")!;
+  const say = (t: string, ok = false) => {
+    msg.textContent = t;
+    msg.className = `font-bold ${ok ? "text-mint" : "text-brand"}`;
+  };
+
+  const open = () => {
+    (form.elements.namedItem("page") as HTMLInputElement).value = document.title;
+    msg.textContent = "";
+    dlg.showModal();
+  };
+  document.getElementById("qe-open")!.addEventListener("click", open);
+  document.querySelectorAll("[data-quick-enquiry]").forEach((b) => b.addEventListener("click", open));
+  form.querySelector("[data-qe-close]")!.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (!d.name.trim()) return say("Please enter your name.");
+    if (!/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(d.phone.replace(/\s/g, ""))) return say("Please enter a valid 10-digit mobile number.");
+    if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return say("Please check the email address.");
+
+    if (form.dataset.endpoint) {
+      say("Sending…", true);
+      try {
+        const r = await fetch(form.dataset.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ type: "Quick enquiry", ...d }),
+        });
+        if (!r.ok) throw new Error();
+        form.reset();
+        say("Thank you! We’ll call you soon.", true);
+      } catch {
+        say("Sorry, that didn’t go through. Please call us instead.");
+      }
+      return;
+    }
+    const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nPage: ${d.page}\n\n${d.message}`;
+    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Quick enquiry – " + d.name)}&body=${encodeURIComponent(body)}`;
+    say("Your email app should open with the details filled in. Please press send there.", true);
+  });
+</script>

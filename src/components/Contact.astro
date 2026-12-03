@@ -1,0 +1,97 @@
+---
+import { offices, site, tel } from "../data/site";
+import { programmes } from "../data/programmes";
+const interests = ["All programmes", ...programmes.map((p) => p.title), "RK Olympiads"];
+const field =
+  "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink transition outline-none focus:border-ink focus:bg-white";
+const officeTones = ["bg-coral-soft", "bg-sky-soft", "bg-mint-soft"];
+---
+
+<section id="contact" class="py-24">
+  <div class="container-x">
+    <div class="text-center" data-reveal>
+      <span class="eyebrow">👋 Get in touch</span>
+      <h2 class="section-title">Bring RK to your school</h2>
+      <p class="lead mx-auto">Tell us a little about your school and our team will call you back.</p>
+    </div>
+
+    <div class="mt-14 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+      <form id="enquiry" class="sticker grid gap-5 p-7 sm:grid-cols-2 sm:p-9" novalidate data-endpoint={site.formEndpoint} data-email={site.email} data-reveal>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy">Your name<input name="name" required autocomplete="name" class={field} /></label>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy">Phone number<input name="phone" type="tel" inputmode="tel" required autocomplete="tel" class={field} /></label>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy">School name<input name="school" required class={field} /></label>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy">City or town<input name="city" required class={field} /></label>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy sm:col-span-2">
+          Interested in
+          <select name="interest" class={field}>{interests.map((i) => <option>{i}</option>)}</select>
+        </label>
+        <label class="grid gap-1.5 text-sm font-extrabold text-navy sm:col-span-2">
+          <span>Message <span class="font-semibold text-muted">(optional)</span></span>
+          <textarea name="message" rows="3" class={field}></textarea>
+        </label>
+        <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary sm:col-span-2" type="submit">Send enquiry →</button>
+        <p id="form-msg" class="font-bold sm:col-span-2" role="status"></p>
+      </form>
+
+      <div class="grid gap-4">
+        {
+          offices.map((o, i) => (
+            <div class={`rounded-3xl border-2 border-ink p-6 ${officeTones[i % 3]}`} data-reveal style={`--d:${i * 80}ms`}>
+              <h3 class="text-xl font-semibold">{o.title}</h3>
+              <p class="mt-1 text-muted">{o.address}</p>
+              <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {o.phones.map((ph) => (
+                  <a href={tel(ph)} class="font-extrabold text-ink hover:text-brand">📞 {ph}</a>
+                ))}
+              </p>
+            </div>
+          ))
+        }
+        <a href={`mailto:${site.email}`} class="rounded-3xl border-2 border-ink bg-white p-6 font-extrabold break-all hover:text-brand" data-reveal>
+          ✉️ {site.email}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById("enquiry") as HTMLFormElement;
+  const msg = document.getElementById("form-msg")!;
+  const say = (text: string, ok = false) => {
+    msg.textContent = text;
+    msg.className = `font-bold sm:col-span-2 ${ok ? "text-mint" : "text-brand"}`;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (d.website) return; // spam trap
+    if (["name", "phone", "school", "city"].some((k) => !d[k]?.trim())) return say("Please fill in your name, phone, school and city.");
+    if (!/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(d.phone.replace(/\s/g, ""))) return say("Please enter a valid 10-digit mobile number.");
+    delete d.website;
+
+    const endpoint = form.dataset.endpoint;
+    if (endpoint) {
+      say("Sending…", true);
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(d),
+        });
+        if (!res.ok) throw new Error();
+        form.reset();
+        say("Thank you! We’ve received your enquiry and will call you soon.", true);
+      } catch {
+        say("Sorry, that didn’t go through. Please call us instead.");
+      }
+      return;
+    }
+
+    const body = Object.entries(d).map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)}: ${v}`).join("\n");
+    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("School enquiry – " + d.school)}&body=${encodeURIComponent(body)}`;
+    say("Your email app should open with the details filled in. Please press send there.", true);
+  });
+</script>

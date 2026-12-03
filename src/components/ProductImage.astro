@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+import type { ProductImage } from "../data/products";
+
+interface Props {
+  src: ProductImage;
+  alt: string;
+  width?: number;
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+const { src, alt, width = 600, class: cls = "", loading = "lazy" } = Astro.props;
+---
+
+{
+  typeof src === "string" ? (
+    <img src={src} alt={alt} class={cls} loading={loading} decoding="async" />
+  ) : (
+    <Image src={src} alt={alt} width={Math.min(width, src.width)} class={cls} loading={loading} />
+  )
+}

@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import toddlers from "../assets/books/toddlers-cover.jpg";
+import vedic from "../assets/books/vedic-maths-badge.png";
+import { site, trustBadges } from "../data/site";
+---
+
+<section class="dots relative overflow-hidden pt-10 pb-20 sm:pt-16 lg:pb-28">
+  <div class="container-x grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+    <div data-reveal>
+      <span class="eyebrow">☀️ {site.tagline}</span>
+      <h1 class="mt-6 text-[2.6rem] leading-[1.02] font-semibold sm:text-6xl lg:text-[4.2rem]">
+        Helping young minds{" "}
+        <span class="relative inline-block whitespace-nowrap text-brand">
+          rise &amp; shine
+          <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M4 12c60-8 140-10 292-4" fill="none" stroke="var(--color-sun)" stroke-width="8" stroke-linecap="round"></path>
+          </svg>
+        </span>
+      </h1>
+      <p class="lead text-xl">
+        A complete brain development programme for schools: Abacus, Vedic Maths, spoken English, handwriting and calligraphy,
+        with books, teacher training and Olympiads included.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-4">
+        <a href="#contact" class="btn btn-primary">Bring RK to your school →</a>
+        <a href="#programmes" class="btn btn-soft">Explore programmes</a>
+      </div>
+      <ul class="mt-10 flex flex-wrap gap-2.5">
+        {
+          trustBadges.map((b) => (
+            <li class="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-bold text-muted">
+              <span class="text-mint">✓</span> {b}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Visual: sun with rays, book covers and floating doodles -->
+    <div class="relative mx-auto aspect-square w-full max-w-[520px]" aria-hidden="true">
+      <svg class="spin-slow absolute inset-0 size-full text-sun" viewBox="0 0 200 200">
+        {
+          Array.from({ length: 16 }).map((_, i) => (
+            <rect x="97" y="4" width="6" height="22" rx="3" fill="currentColor" transform={`rotate(${i * 22.5} 100 100)`} opacity="0.55" />
+          ))
+        }
+      </svg>
+      <div class="absolute inset-[18%] rounded-full bg-gradient-to-br from-sun to-[#ffa928] shadow-[inset_-12px_-14px_0_rgba(0,0,0,0.06)]"></div>
+
+      <Image
+        src={toddlers}
+        alt=""
+        widths={[300, 600]}
+        sizes="(min-width: 1024px) 260px, 45vw"
+        class="float absolute top-[16%] left-[2%] w-[50%] rounded-2xl border-2 border-ink shadow-[6px_6px_0_var(--color-ink)] [--r:-7deg] rotate-[-7deg]"
+        loading="eager"
+      />
+      <div
+        class="float absolute right-[2%] bottom-[10%] flex w-[46%] flex-col items-center rounded-2xl border-2 border-ink bg-[#fff4ee] px-[5%] pt-[6%] pb-[4%] shadow-[6px_6px_0_var(--color-ink)] [--r:6deg] rotate-[6deg] [animation-delay:-3s]"
+      >
+        <Image src={vedic} alt="" width={285} class="w-full" loading="eager" />
+        <span class="mt-2 text-center font-display text-sm font-semibold text-navy sm:text-base">Faster maths, more confidence</span>
+      </div>
+
+      <span class="float absolute top-[4%] right-[14%] grid size-16 place-items-center rounded-2xl border-2 border-ink bg-white text-3xl shadow-[4px_4px_0_var(--color-ink)] [--r:8deg] rotate-[8deg]">➗</span>
+      <span class="float absolute bottom-[4%] left-[10%] grid size-14 place-items-center rounded-full border-2 border-ink bg-mint-soft text-2xl shadow-[4px_4px_0_var(--color-ink)] [animation-delay:-2s]">✏️</span>
+      <span class="float absolute top-[46%] -right-1 grid size-12 place-items-center rounded-full border-2 border-ink bg-berry-soft text-xl shadow-[3px_3px_0_var(--color-ink)] [animation-delay:-4s]">⭐</span>
+    </div>
+  </div>
+</section>

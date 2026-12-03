@@ -1,0 +1,108 @@
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/nunito";
+@import "tailwindcss";
+
+/* Brand tokens: change a colour here and it updates across the site. */
+@theme {
+  --font-display: "Fredoka Variable", "Nunito Variable", system-ui, sans-serif;
+  --font-sans: "Nunito Variable", system-ui, sans-serif;
+
+  --color-cream: #fff8ec;
+  --color-paper: #fffdf8;
+  --color-ink: #1f2147;
+  --color-muted: #5b5e7e;
+  --color-line: #f0e4cc;
+  --color-navy: #2b2f7a;
+  --color-brand: #e3262b;
+
+  --color-sun: #ffc531;
+  --color-sun-soft: #fff1c7;
+  --color-coral: #ff6b57;
+  --color-coral-soft: #ffe2dc;
+  --color-sky: #3aa9dd;
+  --color-sky-soft: #dbf1fb;
+  --color-mint: #2fb37a;
+  --color-mint-soft: #d9f4e7;
+  --color-berry: #d6407f;
+  --color-berry-soft: #fbe0ec;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-navy;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    @apply bg-sun text-ink;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold tracking-[0.14em] text-brand uppercase shadow-[0_2px_0_var(--color-line)];
+  }
+  .section-title {
+    @apply mt-4 text-4xl font-semibold sm:text-5xl;
+  }
+  .lead {
+    @apply mt-4 max-w-2xl text-lg text-muted;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-extrabold transition duration-200 hover:-translate-y-0.5;
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-[0_5px_0_#a3181c] hover:shadow-[0_7px_0_#a3181c] active:translate-y-0.5 active:shadow-[0_2px_0_#a3181c];
+  }
+  .btn-soft {
+    @apply border-2 border-navy bg-white text-navy shadow-[0_5px_0_var(--color-navy)] hover:shadow-[0_7px_0_var(--color-navy)];
+  }
+  /* "Sticker" card: thick ink outline with a solid offset shadow */
+  .sticker {
+    @apply rounded-3xl border-2 border-ink bg-white shadow-[6px_6px_0_var(--color-ink)];
+  }
+}
+
+/* Gentle reveal-on-scroll, switched on by a tiny script in the layout */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .spin-slow {
+    animation: spin 60s linear infinite;
+  }
+  .float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .marquee {
+    animation: marquee 30s linear infinite;
+  }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Soft dotted paper texture */
+.dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 9%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}

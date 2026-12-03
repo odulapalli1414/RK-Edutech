@@ -1,0 +1,73 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.jpg";
+import { nav, site } from "../data/site";
+---
+
+<header class="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur-md">
+  <div class="container-x flex h-20 items-center justify-between">
+    <a href="/" class="flex items-center gap-3" aria-label={`${site.name} home`}>
+      <Image src={logo} alt="" width={96} height={96} class="size-12 mix-blend-multiply" loading="eager" />
+      <span class="leading-none">
+        <span class="block font-display text-xl font-semibold text-navy">{site.name}</span>
+        <span class="text-[0.68rem] font-bold tracking-[0.18em] text-muted uppercase">Edutech Solutions</span>
+      </span>
+    </a>
+
+    <nav id="nav" class="group flex items-center gap-2">
+      <button
+        type="button"
+        data-open-cart
+        class="relative grid size-11 place-items-center rounded-full border-2 border-ink bg-white md:order-last md:ml-1"
+        aria-label="Open cart"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 9h14l-1.5 10.5a2 2 0 0 1-2 1.5h-7a2 2 0 0 1-2-1.5L5 9Z"></path><path d="M9 9V7a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span data-cart-count class="absolute -top-2 -right-2 hidden min-w-6 rounded-full border-2 border-ink bg-sun px-1 text-xs font-black"></span>
+      </button>
+      <button
+        id="burger"
+        class="grid size-11 place-items-center rounded-full border-2 border-ink bg-white md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="menu"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" class="group-[.open]:hidden"></path>
+          <path d="M6 6l12 12M18 6L6 18" class="hidden group-[.open]:block"></path>
+        </svg>
+      </button>
+      <ul
+        id="menu"
+        class="absolute inset-x-0 top-20 hidden flex-col gap-1 border-b border-line bg-cream p-5 group-[.open]:flex md:static md:flex md:flex-row md:items-center md:gap-0 md:border-0 md:bg-transparent md:p-0 lg:gap-1"
+      >
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="block rounded-full px-4 py-2 font-bold text-ink transition hover:bg-white hover:text-brand">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="mt-2 md:mt-0 md:ml-3">
+          <a href="/#contact" class="btn btn-primary w-full py-2.5 md:w-auto">Enquire now</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const nav = document.getElementById("nav")!;
+  const burger = document.getElementById("burger")!;
+  burger.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+    nav.classList.remove("open");
+    burger.setAttribute("aria-expanded", "false");
+  }));
+</script>

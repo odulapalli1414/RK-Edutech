@@ -1,0 +1,131 @@
+---
+import { productCatalogue } from "../lib/images";
+const catalogue = await productCatalogue();
+---
+
+<script type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
+
+<!-- Floating basket button (bottom-left, like the old site) -->
+<button
+  id="cart-fab"
+  type="button"
+  class="fixed bottom-5 left-5 z-40 grid size-16 place-items-center rounded-2xl border-2 border-ink bg-sky text-white shadow-[5px_5px_0_var(--color-ink)] transition hover:-translate-y-1"
+  aria-label="Open cart"
+  aria-controls="cart-drawer"
+>
+  <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 9h14l-1.5 10.5a2 2 0 0 1-2 1.5h-7a2 2 0 0 1-2-1.5L5 9Z"></path><path d="M9 9V7a3 3 0 0 1 6 0v2"></path>
+  </svg>
+  <span data-cart-count class="absolute -top-2.5 -right-2.5 hidden min-w-7 rounded-full border-2 border-ink bg-sun px-1.5 text-sm font-black text-ink"></span>
+</button>
+
+<div id="cart-drawer" class="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
+  <div data-close class="absolute inset-0 bg-ink/50 opacity-0 transition-opacity duration-300 [.open_&]:opacity-100"></div>
+  <aside
+    class="absolute top-0 right-0 flex h-full w-full max-w-md translate-x-full flex-col border-l-2 border-ink bg-cream transition-transform duration-300 [.open_&]:translate-x-0"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-title"
+  >
+    <header class="flex items-center justify-between border-b-2 border-ink bg-white px-6 py-5">
+      <h2 id="cart-title" class="text-2xl font-semibold">Your cart</h2>
+      <button data-close type="button" class="grid size-10 place-items-center rounded-full border-2 border-ink text-xl font-bold" aria-label="Close cart">×</button>
+    </header>
+    <ul id="cart-items" class="flex-1 space-y-4 overflow-y-auto p-6"></ul>
+    <div id="cart-empty" class="hidden flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <span class="text-5xl">🧺</span>
+      <p class="font-bold text-muted">Your cart is empty.</p>
+      <a href="/products" class="btn btn-soft">Browse books</a>
+    </div>
+    <footer id="cart-footer" class="border-t-2 border-ink bg-white p-6">
+      <p class="mb-4 flex justify-between font-bold"><span>Items</span><span data-cart-count-text></span></p>
+      <p id="cart-total" class="mb-4 flex justify-between font-bold"></p>
+      <a href="/checkout" class="btn btn-primary w-full">Checkout →</a>
+      <p class="mt-3 text-center text-sm text-muted">Prices are shared on request. Our team confirms your order by phone.</p>
+    </footer>
+  </aside>
+</div>
+
+<script>
+  import { addToCart, getCart, setQty, removeFromCart, cartCount, readCatalogue, rupees } from "../lib/cart";
+
+  const drawer = document.getElementById("cart-drawer")!;
+  const list = document.getElementById("cart-items")!;
+  const empty = document.getElementById("cart-empty")!;
+  const footer = document.getElementById("cart-footer")!;
+  const total = document.getElementById("cart-total")!;
+  const catalogue = readCatalogue();
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function render() {
+    const items = getCart().filter((i) => catalogue[i.slug]);
+    const count = cartCount();
+    document.querySelectorAll<HTMLElement>("[data-cart-count]").forEach((b) => {
+      b.textContent = String(count);
+      b.classList.toggle("hidden", count === 0);
+    });
+    document.querySelectorAll("[data-cart-count-text]").forEach((b) => (b.textContent = String(count)));
+
+    empty.classList.toggle("hidden", items.length > 0);
+    empty.classList.toggle("flex", items.length === 0);
+    list.classList.toggle("hidden", items.length === 0);
+    footer.classList.toggle("hidden", items.length === 0);
+
+    list.innerHTML = items
+      .map((i) => {
+        const p = catalogue[i.slug];
+        return `<li class="flex gap-4 rounded-2xl border-2 border-ink bg-white p-3">
+          <img src="${p.image}" alt="" class="size-20 shrink-0 rounded-xl object-cover" />
+          <div class="min-w-0 flex-1">
+            <a href="${p.url}" class="font-display text-lg leading-tight font-semibold text-navy hover:text-brand">${esc(p.name)}</a>
+            <p class="text-sm text-muted">${p.price == null ? "Price on request" : rupees(p.price)}</p>
+            <div class="mt-2 flex items-center gap-2">
+              <button data-dec="${i.slug}" class="grid size-8 place-items-center rounded-full border-2 border-ink font-black" aria-label="Decrease quantity">−</button>
+              <span class="w-8 text-center font-black">${i.qty}</span>
+              <button data-inc="${i.slug}" class="grid size-8 place-items-center rounded-full border-2 border-ink font-black" aria-label="Increase quantity">+</button>
+              <button data-remove="${i.slug}" class="ml-auto text-sm font-bold text-brand hover:underline">Remove</button>
+            </div>
+          </div>
+        </li>`;
+      })
+      .join("");
+
+    const priced = items.every((i) => catalogue[i.slug].price != null);
+    total.innerHTML = priced && items.length ? `<span>Total</span><span>${rupees(items.reduce((s, i) => s + i.qty * catalogue[i.slug].price!, 0))}</span>` : "";
+    total.classList.toggle("hidden", !(priced && items.length));
+  }
+
+  list.addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest("button");
+    if (!t) return;
+    const cur = (slug: string) => getCart().find((i) => i.slug === slug)?.qty ?? 1;
+    if (t.dataset.inc) setQty(t.dataset.inc, cur(t.dataset.inc) + 1);
+    if (t.dataset.dec) setQty(t.dataset.dec, cur(t.dataset.dec) - 1);
+    if (t.dataset.remove) removeFromCart(t.dataset.remove);
+  });
+
+  const open = () => {
+    drawer.classList.add("open");
+    drawer.classList.remove("pointer-events-none");
+    drawer.setAttribute("aria-hidden", "false");
+  };
+  const close = () => {
+    drawer.classList.remove("open");
+    drawer.classList.add("pointer-events-none");
+    drawer.setAttribute("aria-hidden", "true");
+  };
+  document.querySelectorAll("#cart-fab, [data-open-cart]").forEach((b) => b.addEventListener("click", open));
+  drawer.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", close));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  window.addEventListener("cart:open", open);
+  // "+ Cart" buttons on product cards anywhere on the site
+  document.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-add]");
+    if (!b) return;
+    addToCart(b.dataset.add!, 1);
+    open();
+  });
+  window.addEventListener("cart:change", render);
+  render();
+</script>

@@ -1,0 +1,242 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+
+const field =
+  "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink outline-none transition focus:border-ink focus:bg-white";
+const label = "grid gap-1.5 text-sm font-extrabold text-navy";
+const req = '<span class="text-brand">*</span>';
+const states = [
+  "Andhra Pradesh", "Telangana", "Karnataka", "Tamil Nadu", "Kerala", "Maharashtra", "Odisha", "Goa", "Puducherry", "Other",
+];
+---
+
+<Base title={`Checkout – ${site.fullName}`}>
+  <section class="dots border-b-2 border-ink py-12">
+    <div class="container-x">
+      <a href="/products" class="text-sm font-bold text-muted hover:text-brand">← Continue shopping</a>
+      <h1 class="mt-3 text-5xl font-semibold">Checkout</h1>
+      <p class="lead">Fill in your details and send your order. Our team will call you to confirm price, GST and delivery.</p>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <!-- Empty cart -->
+    <div id="empty" class="container-x hidden">
+      <div class="sticker mx-auto max-w-lg p-10 text-center">
+        <span class="text-6xl">🧺</span>
+        <h2 class="mt-4 text-3xl font-semibold">Your cart is empty</h2>
+        <p class="mt-2 text-muted">Add some books to your cart to place an order.</p>
+        <a href="/products" class="btn btn-primary mt-6">Browse books</a>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="done" class="container-x hidden">
+      <div class="sticker mx-auto max-w-lg bg-mint-soft p-10 text-center">
+        <span class="text-6xl">🎉</span>
+        <h2 class="mt-4 text-3xl font-semibold">Thank you!</h2>
+        <p class="mt-2 text-lg">Your order request <strong id="done-ref"></strong> is ready.</p>
+        <p id="done-text" class="mt-2 text-muted"></p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn btn-soft">Back to home</a>
+          <a href="/products" class="btn btn-primary">Browse more books</a>
+        </div>
+      </div>
+    </div>
+
+    <form id="checkout" class="container-x hidden gap-10 lg:grid-cols-[1.3fr_0.7fr]" novalidate data-endpoint={site.formEndpoint} data-email={site.email} data-whatsapp={site.whatsapp}>
+      <div class="space-y-8">
+        <fieldset class="sticker grid gap-5 p-7 sm:grid-cols-2 sm:p-9">
+          <legend class="sr-only">Billing details</legend>
+          <h2 class="text-3xl font-semibold sm:col-span-2">Billing details</h2>
+          <label class={label}><span>Name <Fragment set:html={req} /></span><input name="name" required autocomplete="name" class={field} /></label>
+          <label class={label}><span>Mobile number <Fragment set:html={req} /></span><input name="mobile" type="tel" inputmode="tel" required autocomplete="tel" class={field} /></label>
+          <label class={label}>Email<input name="email" type="email" autocomplete="email" class={field} /></label>
+          <label class={label}>School / company name<input name="company" autocomplete="organization" class={field} /></label>
+          <label class={`${label} sm:col-span-2`}>GSTIN <span class="font-semibold text-muted">(optional, for a GST invoice)</span><input name="gstin" class={`${field} uppercase`} maxlength="15" /></label>
+          <label class={`${label} sm:col-span-2`}><span>Billing address <Fragment set:html={req} /></span><textarea name="address" rows="3" required autocomplete="street-address" class={field}></textarea></label>
+          <label class={label}>State<select name="state" class={field}>{states.map((s) => <option>{s}</option>)}</select></label>
+          <label class={label}><span>City <Fragment set:html={req} /></span><input name="city" required autocomplete="address-level2" class={field} /></label>
+          <label class={label}><span>Pincode <Fragment set:html={req} /></span><input name="pincode" inputmode="numeric" maxlength="6" required autocomplete="postal-code" class={field} /></label>
+
+          <label class="flex items-center gap-3 font-bold sm:col-span-2">
+            <input type="checkbox" id="ship-diff" name="shipDifferent" class="size-5 accent-[var(--color-brand)]" />
+            Ship to a different address?
+          </label>
+          <div id="ship" class="hidden gap-5 sm:col-span-2 sm:grid-cols-2">
+            <label class={`${label} sm:col-span-2`}><span>Shipping address <Fragment set:html={req} /></span><textarea name="s_address" rows="3" class={field}></textarea></label>
+            <label class={label}>State<select name="s_state" class={field}>{states.map((s) => <option>{s}</option>)}</select></label>
+            <label class={label}><span>City <Fragment set:html={req} /></span><input name="s_city" class={field} /></label>
+            <label class={label}><span>Pincode <Fragment set:html={req} /></span><input name="s_pincode" inputmode="numeric" maxlength="6" class={field} /></label>
+          </div>
+
+          <label class={`${label} sm:col-span-2`}>Order notes <span class="font-semibold text-muted">(optional)</span><textarea name="notes" rows="2" class={field} placeholder="For example: class-wise quantities, delivery date"></textarea></label>
+        </fieldset>
+      </div>
+
+      <aside class="lg:sticky lg:top-28 lg:self-start">
+        <div class="sticker bg-sun-soft p-7">
+          <h2 class="text-2xl font-semibold">Your order</h2>
+          <ul id="summary" class="mt-5 divide-y-2 divide-dashed divide-ink/15"></ul>
+          <div id="totals" class="mt-4 space-y-1 border-t-2 border-ink pt-4 font-bold"></div>
+
+          <p class="mt-6 mb-3 text-sm font-extrabold tracking-wider text-muted uppercase">Send your order by</p>
+          <div class="grid gap-3">
+            <button type="submit" value="whatsapp" class="btn border-2 border-ink bg-[#25D366] text-white shadow-[0_5px_0_#178a43]">
+              WhatsApp →
+            </button>
+            <button type="submit" value="email" class="btn btn-primary">
+              {site.formEndpoint ? "Place order →" : "Email →"}
+            </button>
+          </div>
+          <p id="msg" class="mt-4 font-bold text-brand" role="alert"></p>
+          <p class="mt-4 text-sm text-muted">No payment is taken online. Our team will confirm the price and payment details with you.</p>
+        </div>
+      </aside>
+    </form>
+  </section>
+</Base>
+
+<script>
+  import { getCart, readCatalogue, clearCart, rupees, type CartItem } from "../lib/cart";
+
+  const form = document.getElementById("checkout") as HTMLFormElement;
+  const empty = document.getElementById("empty")!;
+  const done = document.getElementById("done")!;
+  const summary = document.getElementById("summary")!;
+  const totals = document.getElementById("totals")!;
+  const msg = document.getElementById("msg")!;
+  const shipBox = document.getElementById("ship-diff") as HTMLInputElement;
+  const ship = document.getElementById("ship")!;
+  const catalogue = readCatalogue();
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  const items = (): CartItem[] => getCart().filter((i) => catalogue[i.slug]);
+
+  function render() {
+    const list = items();
+    const hasItems = list.length > 0;
+    if (!done.classList.contains("hidden")) return;
+    empty.classList.toggle("hidden", hasItems);
+    form.classList.toggle("hidden", !hasItems);
+    form.classList.toggle("grid", hasItems);
+
+    summary.innerHTML = list
+      .map((i) => {
+        const p = catalogue[i.slug];
+        return `<li class="flex items-center gap-3 py-3">
+          <img src="${p.image}" alt="" class="size-14 shrink-0 rounded-xl border-2 border-ink object-cover" />
+          <div class="min-w-0 flex-1"><p class="font-bold leading-tight">${esc(p.name)}</p><p class="text-sm text-muted">Qty ${i.qty}</p></div>
+          <span class="text-sm font-bold">${p.price == null ? "On request" : rupees(p.price * i.qty)}</span>
+        </li>`;
+      })
+      .join("");
+
+    const count = list.reduce((n, i) => n + i.qty, 0);
+    const priced = list.every((i) => catalogue[i.slug].price != null);
+    const sub = priced ? list.reduce((s, i) => s + i.qty * catalogue[i.slug].price!, 0) : null;
+    totals.innerHTML = `<p class="flex justify-between"><span>Total items</span><span>${count}</span></p>
+      <p class="flex justify-between text-lg"><span>Total</span><span>${sub == null ? "Price on request" : rupees(sub)}</span></p>
+      ${sub == null ? "" : '<p class="text-sm font-semibold text-muted">GST and delivery confirmed by our team.</p>'}`;
+  }
+
+  shipBox.addEventListener("change", () => {
+    ship.classList.toggle("hidden", !shipBox.checked);
+    ship.classList.toggle("grid", shipBox.checked);
+  });
+
+  function buildOrderText(d: Record<string, string>, ref: string) {
+    const lines = items().map((i, n) => {
+      const p = catalogue[i.slug];
+      return `${n + 1}. ${p.name} × ${i.qty}${p.price == null ? "" : ` (${rupees(p.price * i.qty)})`}`;
+    });
+    const billing = `${d.address}, ${d.city}, ${d.state} – ${d.pincode}`;
+    const shipping = d.shipDifferent ? `${d.s_address}, ${d.s_city}, ${d.s_state} – ${d.s_pincode}` : "Same as billing";
+    return [
+      `New order request ${ref}`,
+      "",
+      "ITEMS",
+      ...lines,
+      "",
+      "CUSTOMER",
+      `Name: ${d.name}`,
+      `Mobile: ${d.mobile}`,
+      d.email ? `Email: ${d.email}` : null,
+      d.company ? `School / company: ${d.company}` : null,
+      d.gstin ? `GSTIN: ${d.gstin.toUpperCase()}` : null,
+      `Billing address: ${billing}`,
+      `Shipping address: ${shipping}`,
+      d.notes ? `Notes: ${d.notes}` : null,
+    ]
+      .filter((l) => l !== null)
+      .join("\n");
+  }
+
+  function validate(d: Record<string, string>) {
+    const need: [string, string][] = [["name", "your name"], ["mobile", "your mobile number"], ["address", "the billing address"], ["city", "the city"], ["pincode", "the pincode"]];
+    if (d.shipDifferent) need.push(["s_address", "the shipping address"], ["s_city", "the shipping city"], ["s_pincode", "the shipping pincode"]);
+    const missing = need.find(([k]) => !d[k]?.trim());
+    if (missing) return `Please enter ${missing[1]}.`;
+    if (!/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(d.mobile.replace(/\s/g, ""))) return "Please enter a valid 10-digit mobile number.";
+    if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return "Please check the email address.";
+    if (!/^\d{6}$/.test(d.pincode)) return "Please enter a valid 6-digit pincode.";
+    if (d.shipDifferent && !/^\d{6}$/.test(d.s_pincode)) return "Please enter a valid 6-digit shipping pincode.";
+    if (d.gstin && !/^[0-9A-Z]{15}$/i.test(d.gstin)) return "GSTIN should be 15 characters.";
+    return "";
+  }
+
+  function finish(ref: string, text: string) {
+    form.classList.add("hidden");
+    form.classList.remove("grid");
+    empty.classList.add("hidden");
+    document.getElementById("done-ref")!.textContent = ref;
+    document.getElementById("done-text")!.textContent = text;
+    done.classList.remove("hidden");
+    clearCart(); // after showing "done", so the empty-cart box stays hidden
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const via = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value ?? "email";
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const err = validate(d);
+    if (err) {
+      msg.textContent = err;
+      return;
+    }
+    msg.textContent = "";
+
+    const now = new Date();
+    const ref = `RK-${now.getFullYear().toString().slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const text = buildOrderText(d, ref);
+
+    if (via === "whatsapp") {
+      window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      return finish(ref, "WhatsApp has opened with your order. Please press send there so our team receives it.");
+    }
+
+    if (form.dataset.endpoint) {
+      msg.textContent = "Sending…";
+      try {
+        const r = await fetch(form.dataset.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ type: "Order", ref, ...d, items: items().map((i) => ({ product: catalogue[i.slug].name, qty: i.qty })), message: text }),
+        });
+        if (!r.ok) throw new Error();
+        return finish(ref, "We’ve received your order. Our team will call you soon to confirm.");
+      } catch {
+        msg.textContent = "Sorry, that didn’t go through. Please try WhatsApp or call us.";
+        return;
+      }
+    }
+
+    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Order request " + ref)}&body=${encodeURIComponent(text)}`;
+    finish(ref, "Your email app has opened with your order. Please press send there so our team receives it.");
+  });
+
+  window.addEventListener("cart:change", render);
+  render();
+</script>

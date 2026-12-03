@@ -1,0 +1,42 @@
+---
+import { about, stats } from "../data/site";
+const mottoStyles = ["bg-sun-soft -rotate-2", "bg-sky-soft rotate-1", "bg-berry-soft -rotate-1"];
+---
+
+<section id="about" class="py-24">
+  <div class="container-x grid items-center gap-14 lg:grid-cols-2">
+    <div class="flex flex-col items-start gap-4" data-reveal>
+      <span class="eyebrow">Our motto</span>
+      {
+        about.motto.map((q, i) => (
+          <p class={`sticker px-6 py-4 font-display text-3xl font-semibold text-navy sm:text-4xl ${mottoStyles[i]}`} style={`margin-left:${i * 1.5}rem`}>
+            {q}
+          </p>
+        ))
+      }
+    </div>
+
+    <div data-reveal style="--d:120ms">
+      <h2 class="section-title">Unlocking the hidden power of every child’s brain</h2>
+      {about.paragraphs.map((p) => <p class="mt-4 text-lg text-muted">{p}</p>)}
+      <div class="mt-7 flex gap-4 rounded-2xl bg-white p-5 shadow-[0_3px_0_var(--color-line)]">
+        <span class="text-3xl">🌱</span>
+        <p><strong class="text-navy">Our vision:</strong> {about.vision.charAt(0).toLowerCase() + about.vision.slice(1)}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-x mt-20">
+    <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {
+        stats.map((s, i) => (
+          <div class="sticker p-6 text-center" data-reveal style={`--d:${i * 80}ms`}>
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="font-display text-5xl font-semibold text-brand">{s.value}</dd>
+            <dd class="mt-1 font-bold text-muted">{s.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

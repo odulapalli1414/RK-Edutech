@@ -1,0 +1,73 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { categories, products } from "../../data/products";
+---
+
+<Base title="Products – Rising Knowledge Edutech Solutions" description="RK Abacus, Vedic Maths, calligraphy, handwriting, easy maths and child development books for schools.">
+  <section class="dots border-b-2 border-ink py-16">
+    <div class="container-x text-center">
+      <span class="eyebrow">📚 Our books</span>
+      <h1 class="section-title">Products</h1>
+      <p class="lead mx-auto">Activity-based books for schools. Add the books you need to your cart and send us your order; our team will confirm prices and delivery.</p>
+    </div>
+  </section>
+
+  <section class="py-14">
+    <div class="container-x grid gap-10 lg:grid-cols-[260px_1fr]">
+      <aside class="space-y-6 lg:sticky lg:top-28 lg:self-start">
+        <label class="block">
+          <span class="mb-2 block font-display text-lg font-semibold text-navy">Search</span>
+          <input id="search" type="search" placeholder="Search product name…" class="w-full rounded-full border-2 border-ink bg-white px-5 py-3 outline-none focus:shadow-[3px_3px_0_var(--color-ink)]" />
+        </label>
+        <div>
+          <span class="mb-2 block font-display text-lg font-semibold text-navy">Category</span>
+          <div id="cats" class="flex flex-wrap gap-2 lg:flex-col lg:items-start">
+            <button type="button" data-cat="" class="cat rounded-full border-2 border-ink px-4 py-1.5 text-left text-sm font-bold">All books</button>
+            {categories.map((c) => <button type="button" data-cat={c} class="cat rounded-full border-2 border-ink px-4 py-1.5 text-left text-sm font-bold">{c}</button>)}
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div id="grid" class="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
+          {products.map((p, i) => <ProductCard product={p} delay={(i % 3) * 80} />)}
+        </div>
+        <p id="none" class="hidden py-16 text-center font-bold text-muted">No books match your search.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const search = document.getElementById("search") as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-product]")];
+  const catBtns = [...document.querySelectorAll<HTMLButtonElement>(".cat")];
+  const none = document.getElementById("none")!;
+  const params = new URLSearchParams(location.search);
+  let cat = params.get("category") ?? "";
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (!cat || c.dataset.category === cat) && (!q || c.dataset.name!.includes(q));
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    none.classList.toggle("hidden", shown > 0);
+    catBtns.forEach((b) => {
+      const active = b.dataset.cat === cat;
+      b.classList.toggle("bg-navy", active);
+      b.classList.toggle("text-white", active);
+      b.classList.toggle("bg-white", !active);
+    });
+    const url = new URL(location.href);
+    cat ? url.searchParams.set("category", cat) : url.searchParams.delete("category");
+    history.replaceState(null, "", url);
+  }
+
+  catBtns.forEach((b) => b.addEventListener("click", () => ((cat = b.dataset.cat ?? ""), apply())));
+  search.addEventListener("input", apply);
+  apply();
+</script>

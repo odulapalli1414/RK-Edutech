@@ -1,0 +1,153 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProductImage from "../../components/ProductImage.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { formatPrice, products, type Product } from "../../data/products";
+import { site } from "../../data/site";
+import { imageUrl } from "../../lib/images";
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product: p } = Astro.props as { product: Product };
+const related = products.filter((x) => x.slug !== p.slug).slice(0, 3);
+const fullImages = await Promise.all(p.images.map((img) => imageUrl(img, 1200)));
+const pageUrl = new URL(`/products/${p.slug}`, Astro.site).href;
+const share = encodeURIComponent(`${p.name} – ${site.fullName}\n${pageUrl}`);
+---
+
+<Base title={`${p.name} – ${site.fullName}`} description={p.summary}>
+  <div class="container-x pt-8">
+    <nav class="text-sm font-bold text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-brand">Home</a> <span class="mx-1">/</span>
+      <a href="/products" class="hover:text-brand">Products</a> <span class="mx-1">/</span>
+      <a href={`/products?category=${encodeURIComponent(p.category)}`} class="hover:text-brand">{p.category}</a>
+    </nav>
+  </div>
+
+  <section class="py-10">
+    <div class="container-x grid gap-12 lg:grid-cols-2">
+      <!-- Image gallery -->
+      <div>
+        <div class="sticker overflow-hidden bg-sun-soft">
+          <img id="main-img" src={fullImages[0]} alt={p.name} class="aspect-[4/3] w-full object-contain" />
+        </div>
+        {
+          p.images.length > 1 && (
+            <div class="mt-4 flex gap-3">
+              {p.images.map((img, i) => (
+                <button
+                  type="button"
+                  data-thumb={fullImages[i]}
+                  class={`thumb size-20 overflow-hidden rounded-2xl border-2 bg-white ${i === 0 ? "border-ink" : "border-line"}`}
+                  aria-label={`Show image ${i + 1}`}
+                >
+                  <ProductImage src={img} alt="" width={200} class="size-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Details -->
+      <div>
+        <a href={`/products?category=${encodeURIComponent(p.category)}`} class="text-sm font-extrabold tracking-wider text-brand uppercase hover:underline">{p.category}</a>
+        <h1 class="mt-2 text-4xl font-semibold sm:text-5xl">{p.name}</h1>
+        <p class="mt-4 text-3xl font-display font-semibold text-navy">{formatPrice(p.price)}</p>
+        <p class="mt-1 text-sm font-bold text-muted">Brand: {site.fullName.toUpperCase()}</p>
+        <p class="mt-6 text-lg text-muted">{p.description}</p>
+
+        <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+          {
+            p.highlights.map((h) => (
+              <li class="flex items-start gap-2 font-semibold">
+                <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint text-xs font-black text-white">✓</span>
+                {h}
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <div class="flex items-center rounded-full border-2 border-ink bg-white">
+            <button type="button" id="dec" class="grid size-12 place-items-center text-xl font-black" aria-label="Decrease quantity">−</button>
+            <input id="qty" type="number" min="1" max="999" value="1" class="w-14 bg-transparent text-center text-lg font-black outline-none [appearance:textfield]" aria-label="Quantity" />
+            <button type="button" id="inc" class="grid size-12 place-items-center text-xl font-black" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" id="add" class="btn btn-soft" data-slug={p.slug}>Add to cart</button>
+          <button type="button" id="buy" class="btn btn-primary" data-slug={p.slug}>Order now →</button>
+        </div>
+        <p id="added" class="mt-3 hidden font-bold text-mint" role="status"></p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" data-quick-enquiry class="font-extrabold text-navy underline decoration-sun decoration-4 underline-offset-4 hover:text-brand">📞 Get an enquiry</button>
+        </div>
+
+        <div class="mt-8 rounded-2xl border-2 border-dashed border-line bg-white p-5">
+          <p class="font-display text-lg font-semibold text-navy">Ordering for your school?</p>
+          <p class="text-muted">Prices depend on quantity. Send your order and our team will call you to confirm price, GST and delivery.</p>
+        </div>
+
+        <div class="mt-8">
+          <p class="mb-3 text-sm font-extrabold tracking-wider text-muted uppercase">Share</p>
+          <div class="flex flex-wrap gap-2">
+            <a class="rounded-full border-2 border-ink bg-[#25D366] px-4 py-2 text-sm font-bold text-white" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener">WhatsApp</a>
+            <a class="rounded-full border-2 border-ink bg-[#1877F2] px-4 py-2 text-sm font-bold text-white" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">Facebook</a>
+            <a class="rounded-full border-2 border-ink bg-ink px-4 py-2 text-sm font-bold text-white" href={`https://twitter.com/intent/tweet?text=${share}`} target="_blank" rel="noopener">X / Twitter</a>
+            <button type="button" id="copy" class="rounded-full border-2 border-ink bg-white px-4 py-2 text-sm font-bold">Copy link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t-2 border-ink bg-paper py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-semibold">You may also like</h2>
+      <div class="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((r, i) => <ProductCard product={r} delay={i * 80} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { addToCart } from "../../lib/cart";
+
+  const main = document.getElementById("main-img") as HTMLImageElement;
+  document.querySelectorAll<HTMLButtonElement>(".thumb").forEach((t) =>
+    t.addEventListener("click", () => {
+      main.src = t.dataset.thumb!;
+      document.querySelectorAll(".thumb").forEach((x) => x.classList.replace("border-ink", "border-line"));
+      t.classList.replace("border-line", "border-ink");
+    }),
+  );
+
+  const qty = document.getElementById("qty") as HTMLInputElement;
+  const getQty = () => Math.max(1, Math.min(999, parseInt(qty.value) || 1));
+  document.getElementById("inc")!.addEventListener("click", () => (qty.value = String(getQty() + 1)));
+  document.getElementById("dec")!.addEventListener("click", () => (qty.value = String(Math.max(1, getQty() - 1))));
+
+  const add = document.getElementById("add") as HTMLButtonElement;
+  add.addEventListener("click", () => {
+    addToCart(add.dataset.slug!, getQty());
+    window.dispatchEvent(new Event("cart:open"));
+  });
+  const buy = document.getElementById("buy") as HTMLButtonElement;
+  buy.addEventListener("click", () => {
+    addToCart(buy.dataset.slug!, getQty());
+    location.href = "/checkout";
+  });
+
+  document.getElementById("copy")!.addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      b.textContent = "Link copied ✓";
+    } catch {
+      b.textContent = location.href;
+    }
+  });
+</script>
