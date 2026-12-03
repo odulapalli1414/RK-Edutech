@@ -15,7 +15,9 @@ npm run build    # production files in dist/
 
 The site is hosted on **GitHub Pages** and deploys automatically.
 Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to
-**https://rkedutech.co.in** (the domain is set in `public/CNAME` and in the repo's Settings → Pages).
+**https://odulapalli1414.github.io/RK-Edutech/**, or the custom domain once one is set in the repo's Settings → Pages.
+The workflow detects the address automatically, so no code change is needed when the domain is added.
+Always write internal links with `url("/path")` from `src/lib/url.ts` so they work in both places.
 Watch progress in the repository's **Actions** tab; a deploy takes about a minute.
 
 ## Everyday changes

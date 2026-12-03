@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/url";
 import ProductCard from "./ProductCard.astro";
 import { products } from "../data/products";
 const featured = products.slice(0, 3);
@@ -12,7 +13,7 @@ const featured = products.slice(0, 3);
         <h2 class="section-title">Books for every classroom</h2>
         <p class="lead">Add books to your cart and send us your order. We’ll confirm price and delivery by phone.</p>
       </div>
-      <a href="/products" class="btn btn-soft">See all books →</a>
+      <a href={url("/products")} class="btn btn-soft">See all books →</a>
     </div>
     <div class="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
       {featured.map((p, i) => <ProductCard product={p} delay={i * 80} />)}

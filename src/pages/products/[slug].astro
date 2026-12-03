@@ -1,4 +1,5 @@
 ---
+import { url } from "../../lib/url";
 import Base from "../../layouts/Base.astro";
 import ProductImage from "../../components/ProductImage.astro";
 import ProductCard from "../../components/ProductCard.astro";
@@ -13,16 +14,16 @@ export function getStaticPaths() {
 const { product: p } = Astro.props as { product: Product };
 const related = products.filter((x) => x.slug !== p.slug).slice(0, 3);
 const fullImages = await Promise.all(p.images.map((img) => imageUrl(img, 1200)));
-const pageUrl = new URL(`/products/${p.slug}`, Astro.site).href;
+const pageUrl = new URL(url(`/products/${p.slug}`), Astro.site).href;
 const share = encodeURIComponent(`${p.name} – ${site.fullName}\n${pageUrl}`);
 ---
 
 <Base title={`${p.name} – ${site.fullName}`} description={p.summary}>
   <div class="container-x pt-8">
     <nav class="text-sm font-bold text-muted" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-brand">Home</a> <span class="mx-1">/</span>
-      <a href="/products" class="hover:text-brand">Products</a> <span class="mx-1">/</span>
-      <a href={`/products?category=${encodeURIComponent(p.category)}`} class="hover:text-brand">{p.category}</a>
+      <a href={url("/")} class="hover:text-brand">Home</a> <span class="mx-1">/</span>
+      <a href={url("/products")} class="hover:text-brand">Products</a> <span class="mx-1">/</span>
+      <a href={url(`/products?category=${encodeURIComponent(p.category)}`)} class="hover:text-brand">{p.category}</a>
     </nav>
   </div>
 
@@ -53,7 +54,7 @@ const share = encodeURIComponent(`${p.name} – ${site.fullName}\n${pageUrl}`);
 
       <!-- Details -->
       <div>
-        <a href={`/products?category=${encodeURIComponent(p.category)}`} class="text-sm font-extrabold tracking-wider text-brand uppercase hover:underline">{p.category}</a>
+        <a href={url(`/products?category=${encodeURIComponent(p.category)}`)} class="text-sm font-extrabold tracking-wider text-brand uppercase hover:underline">{p.category}</a>
         <h1 class="mt-2 text-4xl font-semibold sm:text-5xl">{p.name}</h1>
         <p class="mt-4 text-3xl font-display font-semibold text-navy">{formatPrice(p.price)}</p>
         <p class="mt-1 text-sm font-bold text-muted">Brand: {site.fullName.toUpperCase()}</p>
@@ -115,6 +116,7 @@ const share = encodeURIComponent(`${p.name} – ${site.fullName}\n${pageUrl}`);
 
 <script>
   import { addToCart } from "../../lib/cart";
+  import { url } from "../../lib/url";
 
   const main = document.getElementById("main-img") as HTMLImageElement;
   document.querySelectorAll<HTMLButtonElement>(".thumb").forEach((t) =>
@@ -138,7 +140,7 @@ const share = encodeURIComponent(`${p.name} – ${site.fullName}\n${pageUrl}`);
   const buy = document.getElementById("buy") as HTMLButtonElement;
   buy.addEventListener("click", () => {
     addToCart(buy.dataset.slug!, getQty());
-    location.href = "/checkout";
+    location.href = url("/checkout");
   });
 
   document.getElementById("copy")!.addEventListener("click", async (e) => {

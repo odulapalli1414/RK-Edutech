@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/url";
 import "../styles/global.css";
 import { site } from "../data/site";
 import Header from "../components/Header.astro";
@@ -21,7 +22,7 @@ const { title = `${site.fullName} – Abacus, Vedic Maths & English for Schools`
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fff8ec" />
-    <link rel="icon" href="/favicon.jpg" />
+    <link rel="icon" href={url("/favicon.jpg")} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
