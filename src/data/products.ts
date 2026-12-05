@@ -30,7 +30,6 @@ export type Product = {
 export const categories = [
   "School Based Abacus Program Books",
   "School Based Vedic Program Books",
-  "Calligraphy Books",
   "Hand Writing Books",
   "Easy Math Skills Books",
   "Child Development Books",
@@ -59,15 +58,6 @@ export const products: Product[] = [
     description:
       "Vedic Maths adds a new dimension to the maths class: one problem can be solved in many different ways. Students calculate faster, gain confidence and sharpen their competitive exam techniques.",
     highlights: ["8 modules", "Improves speed and confidence", "Removes maths phobia", "Improves observation and imagination"],
-  },
-  {
-    slug: "calligraphy-books",
-    name: "Calligraphy Books",
-    category: "Calligraphy Books",
-    images: [OLD_SITE + "2023110105442716988174674DlQ70b8BD1.jpg"],
-    summary: "RK Calligraphy books for beautiful, artistic lettering.",
-    description: "Step-by-step calligraphy practice that helps children develop beautiful, confident lettering and patience.",
-    highlights: ["Guided letter practice", "Builds fine motor skills", "Suitable for school programmes"],
   },
   {
     slug: "hand-writing-books",
