@@ -23,7 +23,7 @@ export const site = {
    * Delivery uses the free FormSubmit service (formsubmit.co). The very first time a form is sent
    * to a new address, FormSubmit emails that address an "Activate Form" link: click it once.
    */
-  enquiryEmail: "odulapallihitesh@gmail.com",
+  enquiryEmail: "rkedutechsolutions@gmail.com",
 
   /** Advanced: a different form service URL (Formspree, Web3Forms…). Leave "" to use enquiryEmail above. */
   formEndpoint: "",
