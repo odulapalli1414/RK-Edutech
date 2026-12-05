@@ -4,6 +4,7 @@
  * and the fields are outlined in red. Returns true when everything is fine.
  *
  * The label shown in the pop-up comes from the field's data-label attribute.
+ * A group of checkboxes wrapped in an element with `data-required-group` needs at least one ticked.
  */
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -14,7 +15,7 @@ export function checkForm(form: HTMLFormElement): boolean {
   const fields = [...form.querySelectorAll<Field>("[required], [data-check]")];
   const empty: string[] = [];
   const wrong: string[] = [];
-  let first: Field | null = null;
+  let first: HTMLElement | null = null;
 
   for (const f of fields) {
     const v = f.value.trim();
@@ -35,6 +36,17 @@ export function checkForm(form: HTMLFormElement): boolean {
       first ??= f;
       f.addEventListener("input", () => f.removeAttribute("aria-invalid"), { once: true });
       f.addEventListener("change", () => f.removeAttribute("aria-invalid"), { once: true });
+    }
+  }
+
+  for (const g of form.querySelectorAll<HTMLElement>("[data-required-group]")) {
+    const boxes = [...g.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    const bad = !boxes.some((b) => b.checked);
+    g.toggleAttribute("aria-invalid", bad);
+    if (bad) {
+      empty.push(g.dataset.label || "Choice");
+      first ??= boxes[0] ?? null;
+      g.addEventListener("change", () => g.removeAttribute("aria-invalid"), { once: true });
     }
   }
 

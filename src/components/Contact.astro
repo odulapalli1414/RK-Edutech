@@ -1,6 +1,7 @@
 ---
 import { offices, site, studentCounts, tel } from "../data/site";
 import { programmes } from "../data/programmes";
+import ChoiceChips from "./ChoiceChips.astro";
 const interests = ["All programmes", ...programmes.map((p) => p.title), "RK Olympiads"];
 const field =
   "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink transition outline-none placeholder:text-muted/60 focus:border-ink focus:bg-white";
@@ -46,10 +47,7 @@ const office = offices[0];
             {studentCounts.map((c) => <option>{c}</option>)}
           </select>
         </label>
-        <label class={`${label} sm:col-span-2`}>
-          Interested in
-          <select name="interest" class={field}>{interests.map((i) => <option>{i}</option>)}</select>
-        </label>
+        <ChoiceChips name="interest" label="Interested in" options={interests} required class="sm:col-span-2" />
         <label class={`${label} sm:col-span-2`}>
           <span>Message <span class="font-semibold text-muted">(optional)</span></span>
           <textarea name="message" rows="3" placeholder="Anything you’d like us to know" class={field}></textarea>
@@ -88,7 +86,9 @@ const office = offices[0];
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const fd = new FormData(form);
+    const d = Object.fromEntries(fd) as Record<string, string>;
+    d.interest = fd.getAll("interest").join(", ");
     if (d.website) return; // spam trap
     if (!checkForm(form)) return;
     delete d.website;

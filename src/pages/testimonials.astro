@@ -5,6 +5,7 @@ import { testimonials } from "../data/testimonials";
 import { programmes } from "../data/programmes";
 import { site } from "../data/site";
 import { url } from "../lib/url";
+import ChoiceChips from "../components/ChoiceChips.astro";
 
 const roles = ["Principal", "Correspondent / Management", "Teacher", "Parent", "Student", "Other"];
 const about = ["RK programmes in general", ...programmes.map((p) => p.title), "RK Olympiads"];
@@ -65,13 +66,11 @@ const label = "grid gap-1.5 text-sm font-extrabold text-navy";
           <input name="city" required data-label="City or town" placeholder="e.g. Vijayawada" class={field} />
         </label>
         <label class={label}>
-          <span>Email <span class="font-semibold text-muted">(optional)</span></span>
-          <input name="email" type="email" data-check="email" data-label="Email" autocomplete="email" placeholder="you@yourschool.com" class={field} />
+          <span>Email <span class="text-brand">*</span></span>
+          <input name="email" type="email" required data-check="email" data-label="Email" autocomplete="email" placeholder="you@yourschool.com" class={field} />
         </label>
-        <label class={label}>
-          About
-          <select name="about" class={field}>{about.map((a) => <option>{a}</option>)}</select>
-        </label>
+
+        <ChoiceChips name="about" label="About" options={about} required class="sm:col-span-2" />
 
         <fieldset class="sm:col-span-2">
           <legend class="text-sm font-extrabold text-navy">Your rating <span class="font-semibold text-muted">(optional)</span></legend>
@@ -138,7 +137,9 @@ const label = "grid gap-1.5 text-sm font-extrabold text-navy";
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const fd = new FormData(form);
+    const d = Object.fromEntries(fd) as Record<string, string>;
+    d.about = fd.getAll("about").join(", ");
     if (d.website) return; // spam trap
     if (!checkForm(form)) return;
 
@@ -149,7 +150,7 @@ const label = "grid gap-1.5 text-sm font-extrabold text-navy";
       Role: d.role,
       School: d.school,
       City: d.city,
-      ...(d.email ? { email: d.email } : {}),
+      email: d.email,
       About: d.about,
       Rating: d.rating ? `${d.rating} / 5` : "-",
       Testimonial: d.message,

@@ -4,7 +4,6 @@ import "../styles/global.css";
 import { site } from "../data/site";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import CartDrawer from "../components/CartDrawer.astro";
 import QuickEnquiry from "../components/QuickEnquiry.astro";
 import FormAlert from "../components/FormAlert.astro";
 
@@ -35,7 +34,6 @@ const { title = `${site.fullName} – Abacus, Vedic Maths & more for Schools`, d
       <slot />
     </main>
     <Footer />
-    <CartDrawer />
     <QuickEnquiry />
     <FormAlert />
     <script>

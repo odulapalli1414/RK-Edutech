@@ -1,6 +1,6 @@
 /**
  * Sends a form's fields by email, to the address set as `enquiryEmail` in src/data/site.ts.
- * Used by the enquiry, quick enquiry, checkout and testimonial forms.
+ * Used by the enquiry, quick enquiry and testimonial forms.
  */
 import { site } from "../data/site";
 

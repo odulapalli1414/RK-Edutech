@@ -12,7 +12,7 @@ export const site = {
   regions: ["Andhra Pradesh", "Telangana", "Karnataka"],
   email: "rkedutechsolutions@gmail.com",
   mainPhone: "+91 94937 73312",
-  /** WhatsApp number that receives orders from the checkout page (digits only, with country code). */
+  /** WhatsApp number (digits only, with country code). */
   whatsapp: "919493773312",
 
   /**
@@ -32,7 +32,6 @@ export const site = {
 export const nav = [
   { label: "About", href: "/#about" },
   { label: "Programmes", href: "/#programmes" },
-  { label: "Products", href: "/products" },
   { label: "Olympiads", href: "/#olympiads" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Gallery", href: "/#gallery" },

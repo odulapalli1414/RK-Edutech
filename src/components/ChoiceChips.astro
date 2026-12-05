@@ -1,0 +1,40 @@
+---
+/** A multi-select group of tick-box "chips". With `required`, at least one must be ticked (checked by src/lib/formCheck.ts). */
+interface Props {
+  name: string;
+  label: string;
+  options: string[];
+  required?: boolean;
+  class?: string;
+}
+const { name, label, options, required = false, class: cls = "" } = Astro.props;
+---
+
+<fieldset class={`rounded-2xl border-2 border-transparent ${cls}`} data-required-group={required ? "" : undefined} data-label={label}>
+  <legend class="text-sm font-extrabold text-navy">
+    {label}{required && <span class="text-brand"> *</span>}{" "}
+    <span class="font-semibold text-muted">(choose one or more)</span>
+  </legend>
+  <div class="mt-2 flex flex-wrap gap-2">
+    {
+      options.map((o) => (
+        <label class="cursor-pointer">
+          <input type="checkbox" name={name} value={o} class="peer sr-only" />
+          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 bg-cream px-4 py-2 text-sm font-bold text-ink transition select-none peer-checked:border-ink peer-checked:bg-sun peer-focus-visible:ring-2 peer-focus-visible:ring-ink hover:border-ink/40">
+            <span class="tick">✓</span>
+            {o}
+          </span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<style>
+  .tick {
+    display: none;
+  }
+  input:checked + span .tick {
+    display: inline;
+  }
+</style>
