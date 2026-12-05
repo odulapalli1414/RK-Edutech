@@ -26,11 +26,13 @@ Watch progress in the repository's **Actions** tab; a deploy takes about a minut
 | --- | --- |
 | **Add gallery photos** | Drop `.jpg` / `.png` / `.webp` files into `src/assets/gallery/`. They appear automatically, resized and optimised. The file name becomes the caption (`olympiad-winners-2025.jpg` → "Olympiad winners 2025"). |
 | Remove the old hosted photos | Delete entries from `src/data/gallery.ts` once the originals are in `src/assets/gallery/`. |
-| Add or edit a programme | Edit `src/data/programmes.ts`. Each programme is one block; copy one to add another. |
+| Add or edit a programme | Edit `src/data/programmes.ts`. Each programme is one block (with its `stage`: pre-primary, classes 1–5 or 6–9); copy one to add another. |
+| **Add or edit testimonials** | Edit `src/data/testimonials.ts`. The five entries marked `sample: true` are placeholders: replace them with real ones. `featured: true` also shows one on the home page. |
 | **Add or edit a book in the shop** | Edit `src/data/products.ts`. Copy a block, give it a new `slug`. Its page (`/products/<slug>`) is created automatically. Add `price: 250` to show a price; leave it out for "Price on request". |
 | Change the WhatsApp number that receives orders | Edit `whatsapp` in `src/data/site.ts`. |
 | Change phone numbers, offices, email, motto, lists | Edit `src/data/site.ts`. |
-| Receive enquiries directly (not via email app) | Create a free form at formspree.io or web3forms.com and paste its endpoint URL into `formEndpoint` in `src/data/site.ts`. |
+| **Change where form emails go** | Edit `enquiryEmail` in `src/data/site.ts`. Every form (enquiry, quick enquiry, orders, testimonials) is emailed there through FormSubmit. The first time a form is sent to a new address, FormSubmit emails an **Activate Form** link to it: click it once. |
+| Use another form service | Paste its endpoint URL into `formEndpoint` in `src/data/site.ts`. |
 | Change brand colours or fonts | Edit the `@theme` block in `src/styles/global.css`. |
 
 ## Shop: how ordering works
@@ -40,7 +42,7 @@ Watch progress in the repository's **Actions** tab; a deploy takes about a minut
 3. The cart lives in the visitor's browser, so it survives page reloads.
 4. At checkout they fill in billing (and optional shipping) details and send the order by:
    - **WhatsApp**: opens WhatsApp to the number in `site.ts` with the full order typed out, or
-   - **Email**: opens their email app to `site.email`. If `formEndpoint` is set, the order is sent directly instead.
+   - **Email**: the order is sent straight to `enquiryEmail` (see above).
 5. No payment is taken online. Each order gets a reference like `RK-261203-4821`.
 
 To take online payments later, add an adapter (`npx astro add netlify`) and a Razorpay checkout API route.

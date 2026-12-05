@@ -46,7 +46,7 @@ const states = [
       </div>
     </div>
 
-    <form id="checkout" class="container-x hidden gap-10 lg:grid-cols-[1.3fr_0.7fr]" novalidate data-endpoint={site.formEndpoint} data-email={site.email} data-whatsapp={site.whatsapp}>
+    <form id="checkout" class="container-x hidden gap-10 lg:grid-cols-[1.3fr_0.7fr]" novalidate data-whatsapp={site.whatsapp}>
       <div class="space-y-8">
         <fieldset class="sticker grid gap-5 p-7 sm:grid-cols-2 sm:p-9">
           <legend class="sr-only">Billing details</legend>
@@ -88,7 +88,7 @@ const states = [
               WhatsApp →
             </button>
             <button type="submit" value="email" class="btn btn-primary">
-              {site.formEndpoint ? "Place order →" : "Email →"}
+              Place order by email →
             </button>
           </div>
           <p id="msg" class="mt-4 font-bold text-brand" role="alert"></p>
@@ -101,6 +101,7 @@ const states = [
 
 <script>
   import { getCart, readCatalogue, clearCart, rupees, type CartItem } from "../lib/cart";
+  import { sendForm } from "../lib/sendForm";
 
   const form = document.getElementById("checkout") as HTMLFormElement;
   const empty = document.getElementById("empty")!;
@@ -218,24 +219,16 @@ const states = [
       return finish(ref, "WhatsApp has opened with your order. Please press send there so our team receives it.");
     }
 
-    if (form.dataset.endpoint) {
-      msg.textContent = "Sending…";
-      try {
-        const r = await fetch(form.dataset.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ type: "Order", ref, ...d, items: items().map((i) => ({ product: catalogue[i.slug].name, qty: i.qty })), message: text }),
-        });
-        if (!r.ok) throw new Error();
-        return finish(ref, "We’ve received your order. Our team will call you soon to confirm.");
-      } catch {
-        msg.textContent = "Sorry, that didn’t go through. Please try WhatsApp or call us.";
-        return;
-      }
-    }
-
-    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Order request " + ref)}&body=${encodeURIComponent(text)}`;
-    finish(ref, "Your email app has opened with your order. Please press send there so our team receives it.");
+    msg.textContent = "Sending…";
+    const r = await sendForm(`Order request ${ref} – ${d.name}`, {
+      Reference: ref,
+      Name: d.name,
+      Mobile: d.mobile,
+      ...(d.email ? { email: d.email } : {}),
+      Order: text,
+    });
+    if (r.ok) return finish(ref, "We’ve received your order. Our team will call you soon to confirm.");
+    msg.textContent = `${r.message} Please try WhatsApp or call us.`;
   });
 
   window.addEventListener("cart:change", render);

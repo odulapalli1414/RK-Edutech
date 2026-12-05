@@ -6,12 +6,13 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CartDrawer from "../components/CartDrawer.astro";
 import QuickEnquiry from "../components/QuickEnquiry.astro";
+import FormAlert from "../components/FormAlert.astro";
 
 interface Props {
   title?: string;
   description?: string;
 }
-const { title = `${site.fullName} – Abacus, Vedic Maths & English for Schools`, description = site.description } = Astro.props;
+const { title = `${site.fullName} – Abacus, Vedic Maths & more for Schools`, description = site.description } = Astro.props;
 ---
 
 <!doctype html>
@@ -36,6 +37,7 @@ const { title = `${site.fullName} – Abacus, Vedic Maths & English for Schools`
     <Footer />
     <CartDrawer />
     <QuickEnquiry />
+    <FormAlert />
     <script>
       // Reveal elements marked with data-reveal as they scroll into view
       const io = new IntersectionObserver(

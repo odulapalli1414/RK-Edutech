@@ -75,6 +75,12 @@
   }
 }
 
+/* Fields flagged by src/lib/formCheck.ts */
+[aria-invalid] {
+  border-color: var(--color-brand) !important;
+  background-color: var(--color-coral-soft) !important;
+}
+
 /* Gentle reveal-on-scroll, switched on by a tiny script in the layout */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {

@@ -1,0 +1,23 @@
+---
+import { url } from "../lib/url";
+import { testimonials } from "../data/testimonials";
+import TestimonialCard from "./TestimonialCard.astro";
+const picks = (testimonials.some((t) => t.featured) ? testimonials.filter((t) => t.featured) : testimonials).slice(0, 3);
+---
+
+<section id="testimonials" class="bg-gradient-to-b from-sky-soft to-cream py-24">
+  <div class="container-x">
+    <div class="text-center" data-reveal>
+      <span class="eyebrow">💬 Testimonials</span>
+      <h2 class="section-title">What schools say about us</h2>
+      <p class="lead mx-auto">Words from the principals, teachers and parents we work with.</p>
+    </div>
+    <div class="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {picks.map((t, i) => <TestimonialCard t={t} i={i} />)}
+    </div>
+    <div class="mt-12 flex flex-wrap justify-center gap-4" data-reveal>
+      <a href={url("/testimonials")} class="btn btn-soft">Read more stories</a>
+      <a href={url("/testimonials#share")} class="btn btn-primary">✍️ Share your experience</a>
+    </div>
+  </div>
+</section>

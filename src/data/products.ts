@@ -44,7 +44,7 @@ export const products: Product[] = [
     name: "School Based Abacus Program Books",
     category: "School Based Abacus Program Books",
     images: [toddlers, masters, OLD_SITE + "202311010535481698816948BUMKVN8VvJ1.jpg"],
-    summary: "RK Abacus practice books for ages 6 to 14, from Toddler’s to Master’s level.",
+    summary: "RK Abacus practice books for classes 1 to 5, from Toddler’s to Master’s level.",
     description:
       "The RK Abacus programme starts by teaching children how to use the abacus to solve basic arithmetic: addition, subtraction, multiplication and division. The curriculum is designed by experts trained by IIVA (Indian Institute of Vedic and Abacus) and helps children grow their creativity and analytical skills.",
     highlights: ["10 modules", "Toddler’s and Master’s levels", "Activity-based practice books", "RAT and MAT question papers included"],
@@ -55,7 +55,7 @@ export const products: Product[] = [
     category: "School Based Vedic Program Books",
     images: [vedicBadge, OLD_SITE + "202311010539511698817191BGblAtP6IX1.jpg"],
     imageFit: "contain",
-    summary: "RK Vedic Maths books that make calculations faster and remove maths phobia.",
+    summary: "RK Vedic Maths books for classes 6 to 9 that make calculations faster and remove maths phobia.",
     description:
       "Vedic Maths adds a new dimension to the maths class: one problem can be solved in many different ways. Students calculate faster, gain confidence and sharpen their competitive exam techniques.",
     highlights: ["8 modules", "Improves speed and confidence", "Removes maths phobia", "Improves observation and imagination"],
@@ -74,7 +74,7 @@ export const products: Product[] = [
     name: "Hand Writing Books",
     category: "Hand Writing Books",
     images: [OLD_SITE + "202311010549331698817773SpqJTPUyJB1.jpg"],
-    summary: "Practice books for neat, clear and confident handwriting.",
+    summary: "Practice books for classes 1 to 5 for neat, clear and confident handwriting.",
     description: "Structured handwriting practice that helps children write neatly and clearly, building good habits early.",
     highlights: ["Neat, joined-up writing practice", "Graded exercises", "Suitable for school programmes"],
   },

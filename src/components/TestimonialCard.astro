@@ -1,0 +1,33 @@
+---
+import type { Testimonial } from "../data/testimonials";
+interface Props {
+  t: Testimonial;
+  i?: number;
+}
+const { t, i = 0 } = Astro.props;
+const tones = ["bg-sun-soft", "bg-sky-soft", "bg-berry-soft", "bg-mint-soft", "bg-coral-soft"];
+const tilt = ["-rotate-1", "rotate-1", "rotate-0"];
+---
+
+<figure
+  class={`sticker relative flex h-full flex-col p-7 transition duration-300 hover:-translate-y-1 hover:rotate-0 ${tilt[i % 3]}`}
+  data-reveal
+  style={`--d:${(i % 3) * 90}ms`}
+>
+  <span class="absolute -top-5 left-6 font-display text-7xl leading-none text-sun select-none" aria-hidden="true">“</span>
+  <div class="flex items-center justify-between gap-3">
+    {t.rating && <p class="text-lg tracking-wider text-sun" aria-label={`${t.rating} out of 5 stars`}>{"★".repeat(t.rating)}<span class="text-line">{"★".repeat(5 - t.rating)}</span></p>}
+    <div class="flex flex-wrap justify-end gap-1.5">
+      {t.programme && <span class="rounded-full bg-cream px-3 py-1 text-xs font-extrabold text-navy">{t.programme}</span>}
+      {t.sample && <span class="rounded-full border border-dashed border-muted/50 px-2.5 py-0.5 text-xs font-bold text-muted" title="Sample text – to be replaced with a real testimonial">Sample</span>}
+    </div>
+  </div>
+  <blockquote class="mt-4 flex-1 text-lg leading-relaxed text-ink">{t.quote}</blockquote>
+  <figcaption class="mt-6 flex items-center gap-3">
+    <span class={`grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink text-2xl ${tones[i % tones.length]}`}>{t.avatar ?? "😊"}</span>
+    <span>
+      <span class="block font-display text-lg font-semibold text-navy">{t.name}</span>
+      <span class="block text-sm font-semibold text-muted">{[t.role, t.place].filter(Boolean).join(" · ")}</span>
+    </span>
+  </figcaption>
+</figure>

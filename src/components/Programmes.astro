@@ -1,77 +1,135 @@
 ---
-import { programmes } from "../data/programmes";
+import { programmes, stages } from "../data/programmes";
 
 // Full class names so Tailwind can see them
 const tone = {
-  sun: { bg: "bg-sun-soft", chip: "bg-sun", text: "text-ink" },
-  coral: { bg: "bg-coral-soft", chip: "bg-coral", text: "text-white" },
-  sky: { bg: "bg-sky-soft", chip: "bg-sky", text: "text-white" },
-  mint: { bg: "bg-mint-soft", chip: "bg-mint", text: "text-white" },
-  berry: { bg: "bg-berry-soft", chip: "bg-berry", text: "text-white" },
+  sun: { band: "bg-sun-soft", chip: "bg-sun text-ink", dot: "text-sun" },
+  coral: { band: "bg-coral-soft", chip: "bg-coral text-white", dot: "text-coral" },
+  sky: { band: "bg-sky-soft", chip: "bg-sky text-white", dot: "text-sky" },
+  mint: { band: "bg-mint-soft", chip: "bg-mint text-white", dot: "text-mint" },
+  berry: { band: "bg-berry-soft", chip: "bg-berry text-white", dot: "text-berry" },
 };
+const stageRing = { sprout: "bg-mint-soft", grow: "bg-sun-soft", rise: "bg-sky-soft" };
 ---
 
-<section id="programmes" class="border-t-2 border-ink bg-paper py-24">
+<section id="programmes" class="relative overflow-hidden border-t-2 border-ink bg-paper py-24">
   <div class="container-x">
     <div class="text-center" data-reveal>
       <span class="eyebrow">Our programmes</span>
-      <h2 class="section-title">Learning that feels like play</h2>
-      <p class="lead mx-auto">Audio-visual lessons, body gestures, drama and fun-filled activities keep children curious and confident.</p>
+      <h2 class="section-title">Every child grows at their own pace</h2>
+      <p class="lead mx-auto">
+        From the first wobbly letters to the first big dream, we walk with every child: through play, practice and lots of
+        encouragement.
+      </p>
     </div>
 
-    <div class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <ol class="relative mt-16 space-y-14 lg:space-y-16">
+      <!-- the growing "vine" joining the stages -->
+      <span
+        class="absolute top-10 bottom-10 left-[2.4rem] hidden w-1 rounded-full bg-[repeating-linear-gradient(to_bottom,var(--color-mint)_0_10px,transparent_10px_20px)] lg:block"
+        aria-hidden="true"></span>
+
       {
-        programmes.map((p, i) => {
-          const t = tone[p.colour];
+        stages.map((s, si) => {
+          const list = programmes.filter((p) => p.stage === s.id);
+          if (!list.length) return null;
           return (
-            <article
-              class={`sticker flex flex-col p-7 transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_10px_0_var(--color-ink)] ${t.bg} ${p.wide ? "md:col-span-2" : ""}`}
-              data-reveal
-              style={`--d:${(i % 3) * 90}ms`}
-            >
-              <div class="flex items-start justify-between gap-4">
-                <span class="grid size-16 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white text-3xl">{p.icon}</span>
-                <span class={`rounded-full px-3 py-1 text-xs font-extrabold ${t.chip} ${t.text}`}>{p.tag}</span>
+            <li class="relative grid gap-6 lg:grid-cols-[13rem_1fr] lg:gap-10">
+              <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:pt-2" data-reveal>
+                <span
+                  class={`stage-icon relative z-10 grid size-20 shrink-0 place-items-center rounded-full border-2 border-ink text-4xl shadow-[4px_4px_0_var(--color-ink)] ${stageRing[s.id]}`}
+                  style={`--n:${si}`}
+                >
+                  {s.icon}
+                </span>
+                <div>
+                  <p class="text-xs font-extrabold tracking-[0.14em] text-brand uppercase">Step {si + 1} · {s.classes}</p>
+                  <h3 class="mt-1 text-2xl font-semibold">{s.name}</h3>
+                  <p class="text-sm font-semibold text-muted">{s.text}</p>
+                </div>
               </div>
-              <h3 class="mt-6 text-2xl font-semibold">{p.title}</h3>
-              <p class="mt-2 text-muted">{p.summary}</p>
 
-              {p.pills && (
-                <div class="mt-5 grid grid-cols-4 gap-2">
-                  {p.pills.map((x) => (
-                    <div class="rounded-2xl border-2 border-ink bg-white py-2 text-center">
-                      <span class="block font-display text-3xl font-semibold text-brand">{x.letter}</span>
-                      <span class="text-xs font-bold text-muted">{x.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div class="grid gap-6 md:grid-cols-2">
+                {list.map((p, i) => {
+                  const t = tone[p.colour];
+                  return (
+                    <article
+                      class={`prog sticker group relative flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_10px_0_var(--color-ink)] ${list.length === 1 ? "md:col-span-2 md:flex-row" : ""}`}
+                      data-reveal
+                      style={`--d:${i * 110}ms`}
+                    >
+                      <div class={`relative flex items-start justify-between gap-3 px-6 pt-6 pb-10 ${t.band} ${list.length === 1 ? "md:w-2/5 md:flex-col md:justify-center md:pb-6" : ""}`}>
+                        <span class="prog-icon grid size-16 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white text-3xl">{p.icon}</span>
+                        <div class="flex flex-wrap justify-end gap-1.5">
+                          <span class={`rounded-full px-3 py-1 text-xs font-extrabold ${t.chip}`}>{p.classes}</span>
+                          {p.modules && <span class="rounded-full border-2 border-ink/15 bg-white px-3 py-0.5 text-xs font-extrabold text-ink">{p.modules}</span>}
+                        </div>
+                        <svg
+                          class={`absolute bottom-0 left-0 h-6 w-full ${list.length === 1 ? "md:hidden" : ""}`}
+                          viewBox="0 0 400 24"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <path d="M0 24V14C60 0 110 22 170 12S290 0 340 10 390 16 400 12V24Z" fill="white" />
+                        </svg>
+                      </div>
 
-              {p.kits && (
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                  {p.kits.map((k) => (
-                    <div class="rounded-2xl bg-white/70 p-4 text-sm">
-                      <h4 class="mb-1 text-base font-semibold">{k.title}</h4>
-                      <p class="text-muted">{k.text}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {p.points && (
-                <ul class="mt-5 space-y-2 text-[0.95rem] font-semibold">
-                  {p.points.map((pt) => (
-                    <li class="flex gap-2">
-                      <span class="text-brand">●</span>
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
+                      <div class="flex flex-1 flex-col px-6 pt-2 pb-6 md:pt-4">
+                        <h4 class="text-2xl font-semibold">{p.title}</h4>
+                        <p class="mt-2 text-muted">{p.summary}</p>
+                        <ul class="mt-4 space-y-1.5 text-[0.95rem] font-semibold">
+                          {p.points.map((pt) => (
+                            <li class="flex gap-2">
+                              <span class={t.dot}>●</span>
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                        <figure class="relative mt-auto pt-6">
+                          <blockquote class="relative rounded-2xl rounded-bl-sm bg-cream px-4 py-3 font-display text-lg leading-snug text-navy">
+                            “{p.voice}”
+                          </blockquote>
+                          <figcaption class="mt-1.5 pl-1 text-xs font-bold text-muted">💛 In a child’s words</figcaption>
+                        </figure>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </li>
           );
         })
       }
+    </ol>
+
+    <div class="mx-auto mt-20 max-w-3xl text-center" data-reveal>
+      <p class="sticker inline-block -rotate-1 bg-sun-soft px-7 py-5 font-display text-2xl leading-snug font-semibold text-navy sm:text-3xl">
+        Every child is a little sun.<br class="hidden sm:block" /> We simply help them rise. ☀️
+      </p>
+      <p class="mt-6 text-muted">
+        Each programme comes with books, trained teachers, audio-visual lessons and fun-filled activities, so it fits into your
+        timetable with no extra burden on your staff.
+      </p>
     </div>
   </div>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-icon {
+      animation: stage-bob 4s ease-in-out infinite;
+      animation-delay: calc(var(--n, 0) * -1.3s);
+    }
+    .prog:hover .prog-icon {
+      animation: prog-wiggle 0.6s ease-in-out;
+    }
+  }
+  @keyframes stage-bob {
+    50% { transform: translateY(-6px) rotate(-4deg); }
+  }
+  @keyframes prog-wiggle {
+    25% { transform: rotate(-10deg) scale(1.08); }
+    50% { transform: rotate(8deg) scale(1.08); }
+    75% { transform: rotate(-4deg); }
+  }
+</style>

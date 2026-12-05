@@ -7,9 +7,9 @@ import { nav, site } from "../data/site";
 
 <header class="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur-md">
   <div class="container-x flex h-20 items-center justify-between">
-    <a href={url("/")} class="flex items-center gap-3" aria-label={`${site.name} home`}>
+    <a href={url("/")} class="flex shrink-0 items-center gap-3" aria-label={`${site.name} home`}>
       <Image src={logo} alt="" width={96} height={96} class="size-12 mix-blend-multiply" loading="eager" />
-      <span class="leading-none">
+      <span class="leading-none whitespace-nowrap">
         <span class="block font-display text-xl font-semibold text-navy">{site.name}</span>
         <span class="text-[0.68rem] font-bold tracking-[0.18em] text-muted uppercase">Edutech Solutions</span>
       </span>
@@ -46,14 +46,14 @@ import { nav, site } from "../data/site";
         {
           nav.map((item) => (
             <li>
-              <a href={url(item.href)} class="block rounded-full px-4 py-2 font-bold text-ink transition hover:bg-white hover:text-brand">
+              <a href={url(item.href)} class="block rounded-full px-4 py-2 font-bold text-ink xl:px-3 whitespace-nowrap transition hover:bg-white hover:text-brand">
                 {item.label}
               </a>
             </li>
           ))
         }
         <li class="mt-2 xl:mt-0 xl:ml-3">
-          <a href={url("/#contact")} class="btn btn-primary w-full py-2.5 xl:w-auto">Enquire now</a>
+          <a href={url("/#contact")} class="btn btn-primary w-full py-2.5 whitespace-nowrap xl:w-auto">Enquire now</a>
         </li>
       </ul>
     </nav>

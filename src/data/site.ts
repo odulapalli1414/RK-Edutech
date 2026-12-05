@@ -7,7 +7,7 @@ export const site = {
   fullName: "Rising Knowledge Edutech Solutions",
   tagline: "Empowering child’s mind",
   description:
-    "RK Abacus, RK Vedic Maths, Expressive English Language Lab, handwriting and calligraphy programmes for schools in Andhra Pradesh, Telangana and Karnataka. ISO 9001:2015 certified.",
+    "RK Abacus, RK Vedic Maths, Handwriting, Pre-primary and IIT foundation programmes for schools in Andhra Pradesh, Telangana and Karnataka. ISO 9001:2015 certified.",
   quote: "All power is within you; you can do anything.",
   regions: ["Andhra Pradesh", "Telangana", "Karnataka"],
   email: "rkedutechsolutions@gmail.com",
@@ -16,11 +16,16 @@ export const site = {
   whatsapp: "919493773312",
 
   /**
-   * Enquiry form delivery.
-   * Leave "" to open the visitor's email app with the details filled in.
-   * To receive enquiries directly, paste a form endpoint here
-   * (for example from formspree.io or web3forms.com).
+   * ✉️ WHERE ENQUIRIES ARE SENT
+   * Every form on the site (enquiry, quick enquiry, orders, testimonials) is emailed to this address.
+   * To change it, edit only this line.
+   *
+   * Delivery uses the free FormSubmit service (formsubmit.co). The very first time a form is sent
+   * to a new address, FormSubmit emails that address an "Activate Form" link: click it once.
    */
+  enquiryEmail: "odulapallihitesh@gmail.com",
+
+  /** Advanced: a different form service URL (Formspree, Web3Forms…). Leave "" to use enquiryEmail above. */
   formEndpoint: "",
 };
 
@@ -29,13 +34,13 @@ export const nav = [
   { label: "Programmes", href: "/#programmes" },
   { label: "Products", href: "/products" },
   { label: "Olympiads", href: "/#olympiads" },
+  { label: "Testimonials", href: "/testimonials" },
   { label: "Gallery", href: "/#gallery" },
 ];
 
 export const trustBadges = [
-  "ISO 9001:2015 certified",
   "IIVA-trained experts",
-  "Ages 6 to 14",
+  "Classes 1 to 9",
   "AP · Telangana · Karnataka",
 ];
 
@@ -52,7 +57,7 @@ export const stats = [
   { value: "10", label: "Abacus modules" },
   { value: "8", label: "Vedic Maths modules" },
   { value: "3", label: "States served" },
-  { value: "6–14", label: "Age group" },
+  { value: "1–9", label: "Classes" },
 ];
 
 export const brain = {
@@ -89,21 +94,14 @@ export const olympiad = {
 
 export const offices = [
   {
-    title: "Registered office",
-    address: "Nandyal Road, Kurnool – 3, Andhra Pradesh",
-    phones: ["+91 91604 64002", "+91 94937 73312"],
-  },
-  {
     title: "Corporate office",
     address: "Gandhinagar, Vijayawada – 3, Andhra Pradesh",
-    phones: ["+91 91541 40045", "+91 94937 73312"],
-  },
-  {
-    title: "Branch office",
-    address: "Kadapa, Andhra Pradesh",
-    phones: ["+91 95818 71210"],
+    phones: ["+91 94937 73312"],
   },
 ];
+
+/** Student-count choices in the enquiry form. */
+export const studentCounts = ["0–100", "100–300", "300–500", "500 and above"];
 
 /** Turns "+91 94937 73312" into "tel:+919493773312". */
 export const tel = (phone: string) => "tel:" + phone.replace(/[^\d+]/g, "");

@@ -1,0 +1,164 @@
+---
+import Base from "../layouts/Base.astro";
+import TestimonialCard from "../components/TestimonialCard.astro";
+import { testimonials } from "../data/testimonials";
+import { programmes } from "../data/programmes";
+import { site } from "../data/site";
+import { url } from "../lib/url";
+
+const roles = ["Principal", "Correspondent / Management", "Teacher", "Parent", "Student", "Other"];
+const about = ["RK programmes in general", ...programmes.map((p) => p.title), "RK Olympiads"];
+const field =
+  "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink transition outline-none placeholder:text-muted/60 focus:border-ink focus:bg-white";
+const label = "grid gap-1.5 text-sm font-extrabold text-navy";
+---
+
+<Base title={`Testimonials – ${site.fullName}`} description="What principals, teachers and parents say about RK Abacus, Vedic Maths and our school programmes.">
+  <section class="bg-gradient-to-b from-sky-soft to-cream pt-16 pb-24">
+    <div class="container-x">
+      <div class="text-center" data-reveal>
+        <span class="eyebrow">💬 Testimonials</span>
+        <h1 class="mt-4 text-5xl font-semibold sm:text-6xl">What schools say about us</h1>
+        <p class="lead mx-auto">Words from the principals, teachers and parents we work with.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+          <a href={url("/#contact")} class="btn btn-primary">Enquire for your school</a>
+          <a href="#share" class="btn btn-soft">✍️ Share your experience</a>
+        </div>
+      </div>
+
+      <div class="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {testimonials.map((t, i) => <TestimonialCard t={t} i={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="share" class="border-t-2 border-ink bg-paper py-24">
+    <div class="container-x grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <div data-reveal>
+        <span class="eyebrow">✍️ Your turn</span>
+        <h2 class="section-title">Share your experience</h2>
+        <p class="lead">
+          Has RK made a difference in your school or to your child? We would love to hear it. Our team reads every message and adds
+          them to this page.
+        </p>
+        <p class="mt-6 sticker inline-block rotate-1 bg-sun-soft px-5 py-3 font-display text-xl text-navy">Every kind word keeps us going 💛</p>
+      </div>
+
+      <form id="share-form" class="sticker grid gap-5 p-7 sm:grid-cols-2 sm:p-9" novalidate data-reveal>
+        <label class={label}>
+          <span>Your name <span class="text-brand">*</span></span>
+          <input name="name" required data-label="Your name" autocomplete="name" placeholder="Your full name" class={field} />
+        </label>
+        <label class={label}>
+          <span>You are a… <span class="text-brand">*</span></span>
+          <select name="role" required data-label="You are a…" class={field}>
+            <option value="" selected disabled>Choose one</option>
+            {roles.map((r) => <option>{r}</option>)}
+          </select>
+        </label>
+        <label class={label}>
+          <span>School name <span class="text-brand">*</span></span>
+          <input name="school" required data-label="School name" placeholder="Your school’s name" class={field} />
+        </label>
+        <label class={label}>
+          <span>City or town <span class="text-brand">*</span></span>
+          <input name="city" required data-label="City or town" placeholder="e.g. Vijayawada" class={field} />
+        </label>
+        <label class={label}>
+          <span>Email <span class="font-semibold text-muted">(optional)</span></span>
+          <input name="email" type="email" data-check="email" data-label="Email" autocomplete="email" placeholder="you@yourschool.com" class={field} />
+        </label>
+        <label class={label}>
+          About
+          <select name="about" class={field}>{about.map((a) => <option>{a}</option>)}</select>
+        </label>
+
+        <fieldset class="sm:col-span-2">
+          <legend class="text-sm font-extrabold text-navy">Your rating <span class="font-semibold text-muted">(optional)</span></legend>
+          <div class="stars mt-1.5 flex flex-row-reverse justify-end gap-1">
+            {
+              [5, 4, 3, 2, 1].map((n) => (
+                <>
+                  <input type="radio" name="rating" value={n} id={`star-${n}`} class="peer sr-only" />
+                  <label for={`star-${n}`} class="cursor-pointer text-4xl text-line transition hover:scale-110" title={`${n} star${n > 1 ? "s" : ""}`}>
+                    ★
+                  </label>
+                </>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <label class={`${label} sm:col-span-2`}>
+          <span>Your testimonial <span class="text-brand">*</span></span>
+          <textarea
+            name="message"
+            rows="5"
+            required
+            data-label="Your testimonial"
+            placeholder="Tell us how RK has helped your students, teachers or child…"
+            class={field}></textarea>
+        </label>
+        <label class="flex items-start gap-3 text-sm font-semibold text-muted sm:col-span-2">
+          <input type="checkbox" name="consent" value="Yes" class="mt-1 size-5 accent-[var(--color-brand)]" />
+          You may show my name, role and school with this testimonial on the website.
+        </label>
+        <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary sm:col-span-2" type="submit">Send my testimonial →</button>
+        <p id="share-msg" class="font-bold sm:col-span-2" role="status"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Light up the chosen star and every star before it (stars are in reverse order) */
+  .stars input:checked ~ label,
+  .stars label:hover,
+  .stars label:hover ~ label {
+    color: var(--color-sun);
+  }
+  .stars input:focus-visible + label {
+    outline: 2px solid var(--color-ink);
+    border-radius: 0.5rem;
+  }
+</style>
+
+<script>
+  import { checkForm } from "../lib/formCheck";
+  import { sendForm } from "../lib/sendForm";
+
+  const form = document.getElementById("share-form") as HTMLFormElement;
+  const msg = document.getElementById("share-msg")!;
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  const say = (t: string, ok = false) => {
+    msg.textContent = t;
+    msg.className = `font-bold sm:col-span-2 ${ok ? "text-mint" : "text-brand"}`;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (d.website) return; // spam trap
+    if (!checkForm(form)) return;
+
+    say("Sending…", true);
+    button.disabled = true;
+    const r = await sendForm(`New testimonial – ${d.name}, ${d.school}`, {
+      Name: d.name,
+      Role: d.role,
+      School: d.school,
+      City: d.city,
+      ...(d.email ? { email: d.email } : {}),
+      About: d.about,
+      Rating: d.rating ? `${d.rating} / 5` : "-",
+      Testimonial: d.message,
+      "OK to publish with name": d.consent ? "Yes" : "No",
+    });
+    button.disabled = false;
+    if (r.ok) {
+      form.reset();
+      say("Thank you so much! We’ve received your testimonial and will add it to this page soon. 💛", true);
+    } else say(r.message);
+  });
+</script>

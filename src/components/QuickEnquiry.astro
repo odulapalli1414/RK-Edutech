@@ -1,5 +1,4 @@
 ---
-import { site } from "../data/site";
 const field =
   "w-full rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-base text-ink outline-none transition focus:border-ink focus:bg-white";
 ---
@@ -15,7 +14,7 @@ const field =
 </button>
 
 <dialog id="qe" class="m-auto w-[min(92vw,30rem)] rounded-3xl border-2 border-ink bg-white p-0 shadow-[8px_8px_0_var(--color-ink)] backdrop:bg-ink/60">
-  <form id="qe-form" class="grid gap-4 p-7" novalidate data-endpoint={site.formEndpoint} data-email={site.email}>
+  <form id="qe-form" class="grid gap-4 p-7" novalidate>
     <div class="flex items-start justify-between">
       <div>
         <h2 class="text-3xl font-semibold">Quick enquiry</h2>
@@ -23,9 +22,9 @@ const field =
       </div>
       <button type="button" data-qe-close class="grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink text-xl font-bold" aria-label="Close">×</button>
     </div>
-    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Your name<input name="name" required autocomplete="name" class={field} /></label>
-    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Email<input name="email" type="email" autocomplete="email" class={field} /></label>
-    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Contact number<input name="phone" type="tel" inputmode="tel" required autocomplete="tel" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy"><span>Your name <span class="text-brand">*</span></span><input name="name" required data-label="Your name" autocomplete="name" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy">Email<input name="email" type="email" data-check="email" data-label="Email" autocomplete="email" placeholder="you@yourschool.com" class={field} /></label>
+    <label class="grid gap-1.5 text-sm font-extrabold text-navy"><span>Contact number <span class="text-brand">*</span></span><input name="phone" type="tel" inputmode="tel" required data-check="phone" data-label="Contact number" autocomplete="tel" placeholder="10-digit mobile number" class={field} /></label>
     <label class="grid gap-1.5 text-sm font-extrabold text-navy">Message<textarea name="message" rows="3" class={field}></textarea></label>
     <input type="hidden" name="page" />
     <button class="btn btn-primary" type="submit">Submit »</button>
@@ -34,6 +33,9 @@ const field =
 </dialog>
 
 <script>
+  import { checkForm } from "../lib/formCheck";
+  import { sendForm } from "../lib/sendForm";
+
   const dlg = document.getElementById("qe") as HTMLDialogElement;
   const form = document.getElementById("qe-form") as HTMLFormElement;
   const msg = form.querySelector<HTMLElement>("[data-qe-msg]")!;
@@ -54,29 +56,19 @@ const field =
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!checkForm(form)) return;
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    if (!d.name.trim()) return say("Please enter your name.");
-    if (!/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(d.phone.replace(/\s/g, ""))) return say("Please enter a valid 10-digit mobile number.");
-    if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return say("Please check the email address.");
-
-    if (form.dataset.endpoint) {
-      say("Sending…", true);
-      try {
-        const r = await fetch(form.dataset.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ type: "Quick enquiry", ...d }),
-        });
-        if (!r.ok) throw new Error();
-        form.reset();
-        say("Thank you! We’ll call you soon.", true);
-      } catch {
-        say("Sorry, that didn’t go through. Please call us instead.");
-      }
-      return;
-    }
-    const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nPage: ${d.page}\n\n${d.message}`;
-    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Quick enquiry – " + d.name)}&body=${encodeURIComponent(body)}`;
-    say("Your email app should open with the details filled in. Please press send there.", true);
+    say("Sending…", true);
+    const r = await sendForm(`Quick enquiry – ${d.name}`, {
+      Name: d.name,
+      email: d.email,
+      Phone: d.phone,
+      Message: d.message || "-",
+      Page: d.page,
+    });
+    if (r.ok) {
+      form.reset();
+      say("Thank you! We’ll call you soon.", true);
+    } else say(`${r.message} Please call us instead.`);
   });
 </script>
