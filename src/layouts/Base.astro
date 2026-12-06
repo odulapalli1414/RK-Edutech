@@ -6,6 +6,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import QuickEnquiry from "../components/QuickEnquiry.astro";
 import FormAlert from "../components/FormAlert.astro";
+import TelegramButton from "../components/TelegramButton.astro";
 
 interface Props {
   title?: string;
@@ -36,6 +37,7 @@ const { title = `${site.fullName} – Abacus, Vedic Maths & more for Schools`, d
     <Footer />
     <QuickEnquiry />
     <FormAlert />
+    <TelegramButton />
     <script>
       // Reveal elements marked with data-reveal as they scroll into view
       const io = new IntersectionObserver(

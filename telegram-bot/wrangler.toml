@@ -1,0 +1,8 @@
+# Cloudflare Workers settings for the RK Telegram bot ("Sunny").
+name = "rk-sunny-bot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The chat that receives enquiries. Find it by sending /myid to the bot (see README.md).
+ADMIN_CHAT_ID = ""

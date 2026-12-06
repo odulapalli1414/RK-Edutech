@@ -14,6 +14,11 @@ export const site = {
   mainPhone: "+91 94937 73312",
   /** WhatsApp number (digits only, with country code). */
   whatsapp: "919493773312",
+  /**
+   * Telegram enquiry bot username, without "@" (see telegram-bot/README.md).
+   * Leave "" until the bot is created; the "Chat on Telegram" buttons appear once it's filled in.
+   */
+  telegramBot: "",
 
   /**
    * ✉️ WHERE ENQUIRIES ARE SENT

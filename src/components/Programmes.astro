@@ -34,7 +34,7 @@ const stageRing = { sprout: "bg-mint-soft", grow: "bg-sun-soft", rise: "bg-sky-s
           const list = programmes.filter((p) => p.stage === s.id);
           if (!list.length) return null;
           return (
-            <li class="relative grid gap-6 lg:grid-cols-[13rem_1fr] lg:gap-10">
+            <li class="relative grid gap-6 lg:grid-cols-[17rem_1fr] lg:gap-8">
               <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:pt-2" data-reveal>
                 <span
                   class={`stage-icon relative z-10 grid size-20 shrink-0 place-items-center rounded-full border-2 border-ink text-4xl shadow-[4px_4px_0_var(--color-ink)] ${stageRing[s.id]}`}
@@ -42,7 +42,7 @@ const stageRing = { sprout: "bg-mint-soft", grow: "bg-sun-soft", rise: "bg-sky-s
                 >
                   {s.icon}
                 </span>
-                <div>
+                <div class="lg:pl-14">
                   <p class="text-xs font-extrabold tracking-[0.14em] text-brand uppercase">Step {si + 1} · {s.classes}</p>
                   <h3 class="mt-1 text-2xl font-semibold">{s.name}</h3>
                   <p class="text-sm font-semibold text-muted">{s.text}</p>

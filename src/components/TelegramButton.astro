@@ -1,0 +1,37 @@
+---
+/** Floating "Chat on Telegram" button (bottom-left). Shown only when `telegramBot` is set in src/data/site.ts. */
+import { site } from "../data/site";
+---
+
+{
+  site.telegramBot && (
+    <a
+      href={`https://t.me/${site.telegramBot}`}
+      target="_blank"
+      rel="noopener"
+      class="tg-btn group fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border-2 border-ink bg-[#229ED9] py-2 pr-2 pl-2 text-white shadow-[4px_4px_0_var(--color-ink)] transition hover:-translate-y-0.5 sm:pr-5"
+      aria-label="Chat with Sunny, our enquiry bot, on Telegram"
+    >
+      <span class="grid size-10 place-items-center rounded-full bg-white/15">
+        <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true">
+          <path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13 1.5 11.5c-1-.3-1.1-1 .2-1.5L20.6 2.8c.9-.3 1.6.2 1.3 1.5Z" />
+        </svg>
+      </span>
+      <span class="hidden leading-tight font-extrabold sm:block">
+        Chat with Sunny
+        <span class="block text-xs font-bold text-white/80">on Telegram</span>
+      </span>
+    </a>
+  )
+}
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .tg-btn {
+      animation: tg-in 0.6s 1.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    }
+  }
+  @keyframes tg-in {
+    from { transform: translateY(120%); opacity: 0; }
+  }
+</style>

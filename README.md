@@ -31,6 +31,7 @@ Watch progress in the repository's **Actions** tab; a deploy takes about a minut
 | Change phone numbers, offices, email, motto, lists | Edit `src/data/site.ts`. |
 | **Change where form emails go** | Edit `enquiryEmail` in `src/data/site.ts`. Every form (enquiry, quick enquiry, testimonials) is emailed there through FormSubmit. The first time a form is sent to a new address, FormSubmit emails an **Activate Form** link to it: click it once. |
 | Use another form service | Paste its endpoint URL into `formEndpoint` in `src/data/site.ts`. |
+| **Telegram enquiry bot** | Code and step-by-step setup are in `telegram-bot/README.md`. When the bot is live, put its username in `telegramBot` in `src/data/site.ts` to show the "Chat with Sunny" buttons. |
 | Change brand colours or fonts | Edit the `@theme` block in `src/styles/global.css`. |
 
 ## Where things live
